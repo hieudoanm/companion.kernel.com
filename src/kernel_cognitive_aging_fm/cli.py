@@ -175,6 +175,8 @@ def cmd_reliability(args) -> int:
         skip=args.skip,
         cache_dir=args.kernel_cache,
         topo_cache_dir=args.topo_cache,
+        short_max_mm=args.short_max_mm,
+        long_min_mm=args.long_min_mm,
     )
     if args.output:
         path = write_report(report, args.output)
@@ -276,6 +278,8 @@ def build_parser() -> argparse.ArgumentParser:
     reliability.add_argument("--max-participants", type=int, default=15)
     reliability.add_argument("--seed", type=int, default=0)
     reliability.add_argument("--skip", type=float, default=5.0)
+    reliability.add_argument("--short-max-mm", type=float, default=15.0)
+    reliability.add_argument("--long-min-mm", type=float, default=30.0)
     reliability.add_argument("--kernel-cache", default="data/kernel-cache")
     reliability.add_argument("--topo-cache", default="data/topo-cache")
     reliability.add_argument("--output")

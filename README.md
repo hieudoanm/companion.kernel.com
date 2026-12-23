@@ -218,62 +218,58 @@ Artifacts from the verified runs are in `artifacts/leakage/`.
 
 ## Verified reliability results
 
-First test-retest analysis (`resteyes`, Open − Closed contrast, 15 train participants with
-repeated sessions, 1,918 shared channels, 1.27 GB downloaded — about 0.5% of the dataset):
+Test-retest analysis of the Open − Closed contrast in `resteyes`, all 53 participants with
+repeated sessions (4.2 GB downloaded — 1.6% of the dataset; `artifacts/reliability/resteyes-all53.json`).
 
-| Moment | within-person r | between-person r | discriminability | fingerprinting (chance 6.7%) |
-|---|---:|---:|---:|---:|
-| sum | 0.177 | 0.036 | 0.142 | 33.3% |
-| mean | 0.337 | 0.267 | 0.070 | 40.0% |
-| variance | 0.248 | 0.118 | 0.130 | **46.7%** |
+### Main result: condition-contrast topographies are individual fingerprints
 
-Preliminary interpretation, subject to scaling beyond 15 participants:
+With 53 participants (chance level 1.9%), identification of a participant's second session from
+their first ranges from 36–40% depending on the moment — far above chance in all moments,
+including `mean` and `variance`, which continuous-wave pipelines discard.
 
-- Condition-contrast topographies are **individual fingerprints**: every moment identifies people
-  far above chance, with `variance` — the moment discarded by continuous-wave pipelines such as
-  Universal Brain Model's — performing best.
-- The `mean` response is the most **stereotyped across people** (between-person r = 0.267), so it
-  is reliable but not as person-specific; this is consistent with it reflecting deeper, more
-  brain-specific physiology shared across individuals.
-- The high-variance `sum` within-person distribution (std 0.30) suggests some participants have
-  unstable intensity topographies, plausibly because `sum` is most sensitive to scalp coupling
-  differences between sessions.
+### Leakage controls
 
-These are early evidence that dropping `mean` and `variance` loses individually stable
-information — the motivating hypothesis of this project — not yet a conclusion.
+**Control 1 — dropout mask alone.** Fingerprinting using only the binary observed/missing channel
+pattern, no signal values: **86.8% accuracy**. Channel dropout is nearly a perfect person
+fingerprint — hair, scalp coupling and headset fit are stable within a person and differ across
+people. Missingness is therefore a first-class leakage channel for any person-level model.
 
-### Leakage controls on the fingerprinting result
-
-Two controls are built into the report, because a stable topography could reflect measurement
-artifacts rather than physiology:
-
-**Control 1 — dropout mask alone.** Re-running fingerprinting on the binary observed/missing
-channel pattern, with no signal values at all:
-
-- dropout-mask fingerprinting accuracy: **100%** (chance 6.7%)
-- within-person mask similarity r = 0.73, between-person r = 0.31
-
-Channel dropout is a *perfect person fingerprint*: hair, scalp coupling and headset fit are
-stable within a person across sessions and differ across people. Any person-level model (age,
-identity, even condition decoding with per-participant idiosyncrasies) can exploit this, so
-dropout patterns must be treated as a first-class leakage channel — consistent with the dataset
-authors' finding that missingness predicts age and sex.
-
-**Control 2 — fully observed channels only.** Restricting the analysis to the 282 channels (of
-1,918) observed in *every* recording, where dropout can carry no information:
+**Control 2 — fully observed channels only.** Restricted to the 183 channels (of 1,918) observed
+in every recording, where dropout carries no information:
 
 | Moment | within r | between r | discriminability | fingerprinting |
 |---|---:|---:|---:|---:|
-| sum | 0.197 | 0.010 | 0.187 | 20.0% |
-| mean | 0.303 | 0.205 | 0.098 | 20.0% |
-| variance | 0.280 | 0.089 | **0.191** | **33.3%** |
+| sum | 0.285 | 0.048 | 0.237 | 26.4% |
+| mean | 0.307 | 0.122 | 0.185 | 24.5% |
+| variance | 0.306 | 0.097 | 0.209 | 17.0% |
 
-The fingerprint survives on clean channels, so it is not only a dropout artifact — but part of
-the original accuracy was dropout-assisted (variance fell from 46.7% to 33.3%). Notably,
-discriminability *improves* on clean channels for `sum` and `variance`, meaning dropout noise was
-diluting genuine physiological stability. `variance` remains the best-performing moment on both
-criteria, strengthening the case that continuous-wave pipelines discarding it lose stable,
-person-specific signal.
+The fingerprint survives, so it is not only a dropout artifact — but the uncontrolled accuracies
+(36–40%) are partly dropout-assisted.
+
+**Control 3 — separation-resolved physiology.** Within the fully observed channels, comparing
+short-separation channels (≤15 mm, scalp/systemic-dominated) with long-separation channels
+(≥30 mm, brain-sensitive) shows a double dissociation:
+
+| Moment | short: fingerprint | long: fingerprint | short: discriminability | long: discriminability |
+|---|---:|---:|---:|---:|
+| sum | **21%** | 13% | 0.194 | 0.225 |
+| mean | 8% | **25%** | 0.104 | **0.225** |
+| variance | 17% | 17% | 0.164 | 0.171 |
+
+`sum` fingerprints best on scalp-dominated channels and worst on brain-sensitive ones, while
+`mean` shows the opposite pattern — collapsing on scalp-only channels (8%) and becoming the best
+fingerprint on brain-sensitive ones (25%). This is the expected signature if `mean` carries
+brain-specific physiology that `sum` lacks, direct evidence for this project's motivating
+hypothesis. Caveat: channel counts are small (57 short, 28 long) because fully observed channels
+are scarce, so these numbers are noisy; they motivate the all-moments encoder comparison rather
+than settling it.
+
+### Age dependence
+
+Within-person stability correlates with age only weakly in this sample (mean moment r = −0.21,
+others near zero): no strong evidence in `resteyes` that older adults have less stable contrast
+topographies. The cognitive tasks, where the paper's midlife reorganization was found, are the
+more relevant test bed.
 
 ## Modeling scaffold
 

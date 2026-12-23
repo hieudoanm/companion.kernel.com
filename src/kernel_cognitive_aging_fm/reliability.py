@@ -132,6 +132,47 @@ def fingerprinting_report(within_pairs):
     return by_moment
 
 
+def analyze_restriction(within_pairs, channel_mask) -> dict[str, Any]:
+    """Within/between/discriminability/fingerprinting after NaN-masking channels."""
+    restricted = {
+        participant: {
+            "sessions": [
+                {"topography": restrict_to_channels(session["topography"], channel_mask)}
+                for session in pair["sessions"]
+            ]
+        }
+        for participant, pair in within_pairs.items()
+    }
+    within = [
+        correlation_per_moment(pair["sessions"][0]["topography"], pair["sessions"][1]["topography"])
+        for pair in restricted.values()
+    ]
+    first = {
+        participant: pair["sessions"][0]["topography"] for participant, pair in restricted.items()
+    }
+    participants = sorted(first)
+    between = []
+    for i, left in enumerate(participants):
+        for right in participants[i + 1 :]:
+            between.append(correlation_per_moment(first[left], first[right]))
+    within_summary = _pairwise_summary(within)
+    between_summary = _pairwise_summary(between)
+    discriminability = {}
+    for moment in MOMENTS:
+        w = within_summary[moment]["mean"]
+        b = between_summary[moment]["mean"]
+        discriminability[moment] = {
+            "within_minus_between": w - b if np.isfinite(w) and np.isfinite(b) else float("nan")
+        }
+    return {
+        "n_channels": int(channel_mask.sum()),
+        "within_person": within_summary,
+        "between_person": between_summary,
+        "discriminability": discriminability,
+        "fingerprinting": fingerprinting_report(restricted),
+    }
+
+
 def run_reliability(
     task: str,
     condition_a: str,
@@ -143,6 +184,8 @@ def run_reliability(
     skip: float = 5.0,
     cache_dir: str | Path = "data/kernel-cache",
     topo_cache_dir: str | Path = "data/topo-cache",
+    short_max_mm: float = 15.0,
+    long_min_mm: float = 30.0,
 ) -> dict[str, Any]:
     """Run the full analysis. Downloads only the SNIRF files of the selected participants."""
     import kernel_open_datasets as kod
@@ -198,6 +241,16 @@ def run_reliability(
                 correlation_per_moment(first_sessions[left], first_sessions[right])
             )
 
+    within_summary = _pairwise_summary(within)
+    between_summary = _pairwise_summary(between)
+    discriminability = {}
+    for moment in MOMENTS:
+        w = within_summary[moment]["mean"]
+        b = between_summary[moment]["mean"]
+        discriminability[moment] = {
+            "within_minus_between": w - b if np.isfinite(w) and np.isfinite(b) else float("nan")
+        }
+
     fingerprint = fingerprinting_report(within_pairs)
 
     # Control 1: fingerprinting from the binary dropout pattern alone. If this matches the
@@ -231,51 +284,49 @@ def run_reliability(
         session["topography"] for pair in within_pairs.values() for session in pair["sessions"]
     ]
     cmask = common_channel_mask(all_topographies)
-    n_common_channels = int(cmask.sum())
-    restricted_pairs = {
-        participant: {
-            "sessions": [
-                {"topography": restrict_to_channels(session["topography"], cmask)}
-                for session in pair["sessions"]
-            ]
-        }
-        for participant, pair in within_pairs.items()
-    }
-    restricted_within = [
-        correlation_per_moment(pair["sessions"][0]["topography"], pair["sessions"][1]["topography"])
-        for pair in restricted_pairs.values()
-    ]
-    restricted_first = {
-        participant: pair["sessions"][0]["topography"]
-        for participant, pair in restricted_pairs.items()
-    }
-    restricted_participants = sorted(restricted_first)
-    restricted_between = []
-    for i, left in enumerate(restricted_participants):
-        for right in restricted_participants[i + 1 :]:
-            restricted_between.append(
-                correlation_per_moment(restricted_first[left], restricted_first[right])
-            )
-    restricted_fingerprint = fingerprinting_report(restricted_pairs)
-    restricted_discriminability = {}
-    restricted_within_summary = _pairwise_summary(restricted_within)
-    restricted_between_summary = _pairwise_summary(restricted_between)
-    for moment in MOMENTS:
-        w = restricted_within_summary[moment]["mean"]
-        b = restricted_between_summary[moment]["mean"]
-        restricted_discriminability[moment] = {
-            "within_minus_between": w - b if np.isfinite(w) and np.isfinite(b) else float("nan")
-        }
+    common_analysis = analyze_restriction(within_pairs, cmask)
 
-    discriminability = {}
-    within_summary = _pairwise_summary(within)
-    between_summary = _pairwise_summary(between)
+    # Physiology control: short-separation channels (superficial, systemic physiology) versus
+    # long-separation channels (brain-sensitive), each intersected with the common channels.
+    separations = channel_list["separation"].to_numpy()
+    short_mask = cmask & (separations[:, None, None] <= short_max_mm)
+    long_mask = cmask & (separations[:, None, None] >= long_min_mm)
+    separation_analysis = {}
+    if short_mask.sum() >= 20:
+        separation_analysis["short"] = analyze_restriction(within_pairs, short_mask)
+    if long_mask.sum() >= 20:
+        separation_analysis["long"] = analyze_restriction(within_pairs, long_mask)
+    separation_analysis["note"] = (
+        f"short <= {short_max_mm:g} mm (scalp/systemic-dominated), long >= {long_min_mm:g} mm "
+        "(brain-sensitive), both within fully observed channels. If fingerprinting is as strong "
+        "on short as on long channels, the stable signal is systemic or artifactual rather than "
+        "brain-specific; stronger long-channel stability indicates brain physiology."
+    )
+
+    # Age analysis: is within-person stability itself age-dependent? Report per-participant
+    # values so the midlife-reorganization hypothesis can be tested without re-downloading.
+    age_rows = []
+    for participant, pair in within_pairs.items():
+        row = selection.table[selection.table["participant_id"] == participant].iloc[0]
+        corr = correlation_per_moment(
+            pair["sessions"][0]["topography"], pair["sessions"][1]["topography"]
+        )
+        age_rows.append({"participant_id": participant, "age": float(row["age"]), **corr})
+    age_analysis: dict[str, Any] = {"per_participant": age_rows}
     for moment in MOMENTS:
-        w = within_summary[moment]["mean"]
-        b = between_summary[moment]["mean"]
-        discriminability[moment] = {
-            "within_minus_between": w - b if np.isfinite(w) and np.isfinite(b) else float("nan")
-        }
+        finite = [r for r in age_rows if np.isfinite(r[moment])]
+        if len(finite) >= 5:
+            ages = np.array([r["age"] for r in finite])
+            values = np.array([r[moment] for r in finite])
+            centered_a = ages - ages.mean()
+            centered_v = values - values.mean()
+            denom = float(np.sqrt((centered_a**2).sum() * (centered_v**2).sum()))
+            age_analysis[moment] = {
+                "stability_age_correlation": float((centered_a * centered_v).sum() / denom)
+                if denom > 0
+                else float("nan"),
+                "n": len(finite),
+            }
 
     return {
         "task": task,
@@ -302,18 +353,16 @@ def run_reliability(
                 ),
             },
             "common_channels": {
-                "n_channels": n_common_channels,
-                "within_person": restricted_within_summary,
-                "between_person": restricted_between_summary,
-                "discriminability": restricted_discriminability,
-                "fingerprinting": restricted_fingerprint,
+                **common_analysis,
                 "note": (
                     "Same analysis restricted to channels fully observed in every recording. "
                     "Fingerprinting here cannot be driven by dropout patterns; if it survives, "
                     "the topography carries stable person-specific signal."
                 ),
             },
+            "separation": separation_analysis,
         },
+        "age_analysis": age_analysis,
         "interpretation": (
             "within_person should exceed between_person if the contrast topography is a stable "
             "individual trait. identification_accuracy above chance means the topography is a "

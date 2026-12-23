@@ -105,3 +105,27 @@ def test_restrict_to_channels_nans_out_excluded():
     out = restrict_to_channels(a, mask)
     assert np.isnan(out[0]).all()
     assert np.isfinite(out[1:]).all()
+
+
+def test_analyze_restriction_structure():
+    from kernel_cognitive_aging_fm.reliability import analyze_restriction
+
+    rng = np.random.default_rng(0)
+    pairs = {}
+    for index in range(4):
+        base = rng.normal(size=(30, 2, 3))
+        noise = rng.normal(scale=0.05, size=(30, 2, 3))
+        pairs[f"p{index}"] = {
+            "sessions": [{"topography": base}, {"topography": base + noise}]
+        }
+    mask = np.ones((30, 1, 1), dtype=bool)
+    out = analyze_restriction(pairs, mask)
+    assert out["n_channels"] == 30
+    assert set(out) >= {
+        "within_person",
+        "between_person",
+        "discriminability",
+        "fingerprinting",
+    }
+    # identical-up-to-noise sessions should fingerprint perfectly
+    assert out["fingerprinting"]["sum"]["identification_accuracy"] == 1.0

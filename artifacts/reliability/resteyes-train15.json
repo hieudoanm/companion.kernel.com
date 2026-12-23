@@ -203,6 +203,270 @@
         }
       },
       "note": "Same analysis restricted to channels fully observed in every recording. Fingerprinting here cannot be driven by dropout patterns; if it survives, the topography carries stable person-specific signal."
+    },
+    "separation": {
+      "short": {
+        "n_channels": 99,
+        "within_person": {
+          "n_pairs": 15,
+          "sum": {
+            "mean": 0.20747113363130534,
+            "std": 0.2569795475577596,
+            "n": 15
+          },
+          "mean": {
+            "mean": 0.12229212008814588,
+            "std": 0.18861297440420213,
+            "n": 15
+          },
+          "variance": {
+            "mean": 0.24395246898788545,
+            "std": 0.19949841605919383,
+            "n": 15
+          }
+        },
+        "between_person": {
+          "n_pairs": 105,
+          "sum": {
+            "mean": 0.026109324293162192,
+            "std": 0.1614722551877352,
+            "n": 105
+          },
+          "mean": {
+            "mean": 0.05719061563643373,
+            "std": 0.16590971350791722,
+            "n": 105
+          },
+          "variance": {
+            "mean": 0.0691551982248225,
+            "std": 0.14817752646296256,
+            "n": 105
+          }
+        },
+        "discriminability": {
+          "sum": {
+            "within_minus_between": 0.18136180933814317
+          },
+          "mean": {
+            "within_minus_between": 0.06510150445171214
+          },
+          "variance": {
+            "within_minus_between": 0.17479727076306295
+          }
+        },
+        "fingerprinting": {
+          "sum": {
+            "identification_accuracy": 0.3333333333333333,
+            "evaluated": 15,
+            "participants": 15,
+            "chance": 0.06666666666666667
+          },
+          "mean": {
+            "identification_accuracy": 0.2,
+            "evaluated": 15,
+            "participants": 15,
+            "chance": 0.06666666666666667
+          },
+          "variance": {
+            "identification_accuracy": 0.3333333333333333,
+            "evaluated": 15,
+            "participants": 15,
+            "chance": 0.06666666666666667
+          }
+        }
+      },
+      "long": {
+        "n_channels": 44,
+        "within_person": {
+          "n_pairs": 15,
+          "sum": {
+            "mean": 0.16545258787182746,
+            "std": 0.2501492380312668,
+            "n": 15
+          },
+          "mean": {
+            "mean": 0.2517336806253945,
+            "std": 0.18794760470439448,
+            "n": 15
+          },
+          "variance": {
+            "mean": 0.17261345182113366,
+            "std": 0.19571350590082753,
+            "n": 15
+          }
+        },
+        "between_person": {
+          "n_pairs": 105,
+          "sum": {
+            "mean": 0.02499751594811815,
+            "std": 0.22811729947262332,
+            "n": 105
+          },
+          "mean": {
+            "mean": 0.14216989455240225,
+            "std": 0.18146485475130156,
+            "n": 105
+          },
+          "variance": {
+            "mean": 0.05839337400800707,
+            "std": 0.12815632738912436,
+            "n": 105
+          }
+        },
+        "discriminability": {
+          "sum": {
+            "within_minus_between": 0.14045507192370932
+          },
+          "mean": {
+            "within_minus_between": 0.10956378607299222
+          },
+          "variance": {
+            "within_minus_between": 0.1142200778131266
+          }
+        },
+        "fingerprinting": {
+          "sum": {
+            "identification_accuracy": 0.13333333333333333,
+            "evaluated": 15,
+            "participants": 15,
+            "chance": 0.06666666666666667
+          },
+          "mean": {
+            "identification_accuracy": 0.2,
+            "evaluated": 15,
+            "participants": 15,
+            "chance": 0.06666666666666667
+          },
+          "variance": {
+            "identification_accuracy": 0.4,
+            "evaluated": 15,
+            "participants": 15,
+            "chance": 0.06666666666666667
+          }
+        }
+      },
+      "note": "short <= 15 mm (scalp/systemic-dominated), long >= 30 mm (brain-sensitive), both within fully observed channels. If fingerprinting is as strong on short as on long channels, the stable signal is systemic or artifactual rather than brain-specific; stronger long-channel stability indicates brain physiology."
+    }
+  },
+  "age_analysis": {
+    "per_participant": [
+      {
+        "participant_id": "sub-049b5209",
+        "age": 60.0,
+        "sum": -0.07071671997842063,
+        "mean": 0.20678572586931845,
+        "variance": 0.04481992255619576
+      },
+      {
+        "participant_id": "sub-0a30657a",
+        "age": 33.0,
+        "sum": 0.2583284644191307,
+        "mean": 0.5193737441068708,
+        "variance": 0.19941323949378434
+      },
+      {
+        "participant_id": "sub-0b0cd05e",
+        "age": 66.0,
+        "sum": 0.26049225047707264,
+        "mean": 0.380533665399529,
+        "variance": 0.37240937625054554
+      },
+      {
+        "participant_id": "sub-0be5e91b",
+        "age": 74.0,
+        "sum": 0.5116221696896813,
+        "mean": 0.4576309871485842,
+        "variance": 0.4359732687031121
+      },
+      {
+        "participant_id": "sub-2ad103d2",
+        "age": 53.0,
+        "sum": -0.07315794783671231,
+        "mean": 0.15560318393792147,
+        "variance": 0.14932356473039443
+      },
+      {
+        "participant_id": "sub-51f2e26f",
+        "age": 59.0,
+        "sum": 0.3007260497664822,
+        "mean": 0.4507137685732011,
+        "variance": 0.3589336697756871
+      },
+      {
+        "participant_id": "sub-8b2f6dcf",
+        "age": 58.0,
+        "sum": 0.4049609851724311,
+        "mean": 0.5339656037225187,
+        "variance": 0.36345009044175297
+      },
+      {
+        "participant_id": "sub-93a1dad3",
+        "age": 62.0,
+        "sum": 0.5709646104548014,
+        "mean": 0.42533243954758215,
+        "variance": 0.35956693416620317
+      },
+      {
+        "participant_id": "sub-93c86d5c",
+        "age": 49.0,
+        "sum": 0.024929348100278276,
+        "mean": 0.2618196820488192,
+        "variance": 0.022084740590880426
+      },
+      {
+        "participant_id": "sub-948d6d86",
+        "age": 38.0,
+        "sum": -0.15385244784062968,
+        "mean": 0.4296786961257728,
+        "variance": 0.04548026101270847
+      },
+      {
+        "participant_id": "sub-9d4b062a",
+        "age": 68.0,
+        "sum": 0.010696091623074742,
+        "mean": 0.22700483677154135,
+        "variance": 0.22085474040384329
+      },
+      {
+        "participant_id": "sub-d7706657",
+        "age": 70.0,
+        "sum": -0.36324799164976307,
+        "mean": 0.12608321460175714,
+        "variance": 0.22860257354748856
+      },
+      {
+        "participant_id": "sub-ee75dcec",
+        "age": 42.0,
+        "sum": 0.5874925397293722,
+        "mean": 0.5249118954243889,
+        "variance": 0.524763547986668
+      },
+      {
+        "participant_id": "sub-f8153d8d",
+        "age": 75.0,
+        "sum": -0.16107618473902982,
+        "mean": 0.014779832419721995,
+        "variance": -0.030314077062044975
+      },
+      {
+        "participant_id": "sub-ff6ad067",
+        "age": 53.0,
+        "sum": 0.5506649838839949,
+        "mean": 0.3404302978836267,
+        "variance": 0.4184781380048893
+      }
+    ],
+    "sum": {
+      "stability_age_correlation": -0.14255681252565536,
+      "n": 15
+    },
+    "mean": {
+      "stability_age_correlation": -0.49913677471045037,
+      "n": 15
+    },
+    "variance": {
+      "stability_age_correlation": 0.04613852746338952,
+      "n": 15
     }
   },
   "interpretation": "within_person should exceed between_person if the contrast topography is a stable individual trait. identification_accuracy above chance means the topography is a fingerprint. Compare moments: if mean/variance are noise-dominated their values will be lower than sum; if they carry brain-specific signal they can be higher."
