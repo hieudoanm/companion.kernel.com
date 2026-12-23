@@ -162,6 +162,28 @@ def cmd_plan_windows(args) -> int:
     return 0
 
 
+def cmd_reliability(args) -> int:
+    from kernel_cognitive_aging_fm.reliability import run_reliability, write_report
+
+    report = run_reliability(
+        task=args.task,
+        condition_a=args.condition_a,
+        condition_b=args.condition_b,
+        split=args.split,
+        max_participants=args.max_participants,
+        seed=args.seed,
+        skip=args.skip,
+        cache_dir=args.kernel_cache,
+        topo_cache_dir=args.topo_cache,
+    )
+    if args.output:
+        path = write_report(report, args.output)
+        print(path)
+    else:
+        print(json.dumps(report, indent=2))
+    return 0
+
+
 def add_metadata_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--cache-dir", default="data/metadata")
     parser.add_argument("--revision", default=None)
@@ -239,6 +261,25 @@ def build_parser() -> argparse.ArgumentParser:
     plan.add_argument("--per-block", action="store_true")
     plan.add_argument("--output")
     plan.set_defaults(func=cmd_plan_windows)
+
+    reliability = sub.add_parser(
+        "reliability",
+        help=(
+            "test-retest reliability of condition-contrast topographies across repeated "
+            "sessions; downloads SNIRF files only for the selected participants"
+        ),
+    )
+    reliability.add_argument("--task", default="resteyes")
+    reliability.add_argument("--condition-a", default="Open")
+    reliability.add_argument("--condition-b", default="Closed")
+    reliability.add_argument("--split", default=None)
+    reliability.add_argument("--max-participants", type=int, default=15)
+    reliability.add_argument("--seed", type=int, default=0)
+    reliability.add_argument("--skip", type=float, default=5.0)
+    reliability.add_argument("--kernel-cache", default="data/kernel-cache")
+    reliability.add_argument("--topo-cache", default="data/topo-cache")
+    reliability.add_argument("--output")
+    reliability.set_defaults(func=cmd_reliability)
 
     return parser
 

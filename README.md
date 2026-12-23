@@ -156,6 +156,40 @@ uv run kca-fm plan-windows \
 The command reports the number of windows and the uncompressed cache they would require. It does
 not download SNIRF files.
 
+### 7. Measure test-retest reliability across repeated sessions
+
+```bash
+uv run kca-fm reliability \
+  --task resteyes \
+  --condition-a Open \
+  --condition-b Closed \
+  --split train \
+  --max-participants 15 \
+  --output artifacts/reliability/resteyes-train15.json
+```
+
+This selects participants with at least two sessions of the task, downloads **only their** SNIRF
+files (about 40 MB per recording for `resteyes`; the cap keeps the total near 1 GB), and extracts
+block-averaged condition-contrast topographies per channel, wavelength and moment. Extraction is
+deliberately simple — log-transform of `sum`, per-recording z-scoring, block averages after a 5 s
+hemodynamic skip — with no filtering, motion correction or hemoglobin conversion.
+
+For each moment (`sum`, `mean`, `variance`) the report contains:
+
+- **within-person** correlation of the contrast topography across sessions;
+- **between-person** correlation across different participants;
+- **discriminability** (within minus between);
+- **fingerprinting**: how often a participant's second session is nearest to their own first
+  session among all participants, versus the chance level.
+
+This analysis is leakage-immune: it uses no class labels, timing or demographic information, so
+the shortcut controls above do not apply to it. It is the prerequisite evidence for any
+clinical-monitoring or foundation-model use — and the first direct test of whether the `mean` and
+`variance` moments carry stable signal or are noise-dominated.
+
+Extracted block responses (kilobytes each) are cached in `data/topo-cache/` per skip value, so
+re-runs do not re-read the SNIRF files.
+
 ## Verified baseline results
 
 Measured with the commands above on the frozen metadata revision `b55fbdcb` (test split,
@@ -181,6 +215,32 @@ still an essential control because it is highly predictive of age and sex. The m
 only about 60 MB of `channels.tsv` files — no SNIRF signals.
 
 Artifacts from the verified runs are in `artifacts/leakage/`.
+
+## Verified reliability results
+
+First test-retest analysis (`resteyes`, Open − Closed contrast, 15 train participants with
+repeated sessions, 1,918 shared channels, 1.27 GB downloaded — about 0.5% of the dataset):
+
+| Moment | within-person r | between-person r | discriminability | fingerprinting (chance 6.7%) |
+|---|---:|---:|---:|---:|
+| sum | 0.177 | 0.036 | 0.142 | 33.3% |
+| mean | 0.337 | 0.267 | 0.070 | 40.0% |
+| variance | 0.248 | 0.118 | 0.130 | **46.7%** |
+
+Preliminary interpretation, subject to scaling beyond 15 participants:
+
+- Condition-contrast topographies are **individual fingerprints**: every moment identifies people
+  far above chance, with `variance` — the moment discarded by continuous-wave pipelines such as
+  Universal Brain Model's — performing best.
+- The `mean` response is the most **stereotyped across people** (between-person r = 0.267), so it
+  is reliable but not as person-specific; this is consistent with it reflecting deeper, more
+  brain-specific physiology shared across individuals.
+- The high-variance `sum` within-person distribution (std 0.30) suggests some participants have
+  unstable intensity topographies, plausibly because `sum` is most sensitive to scalp coupling
+  differences between sessions.
+
+These are early evidence that dropping `mean` and `variance` loses individually stable
+information — the motivating hypothesis of this project — not yet a conclusion.
 
 ## Modeling scaffold
 

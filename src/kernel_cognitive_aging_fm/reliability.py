@@ -1,0 +1,213 @@
+"""Test-retest reliability of condition-contrast topographies across repeated sessions.
+
+The analysis is leakage-immune by construction: it never uses class labels, block order or
+timing. It asks a simpler question that any clinical-monitoring or foundation-model use case
+depends on — is a person's condition contrast similar to itself across sessions, and more similar
+than to other people?
+"""
+
+from __future__ import annotations
+
+import json
+import warnings
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from kernel_cognitive_aging_fm.features import (
+    MOMENTS,
+    block_responses,
+    contrast_topography,
+    correlation_per_moment,
+    preprocess_moments,
+)
+
+
+def extract_topography(recording, channel_list, conditions, skip, cache_dir, force=False):
+    """Extract (and cache) the contrast-ready block responses for one recording.
+
+    Returns a dict of per-condition arrays; only the small (channel, wavelength, moment)
+    responses are cached, never the raw signals.
+    """
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_file = cache_dir / f"{recording.id}_skip{skip:g}.npz"
+    if cache_file.exists() and not force:
+        with np.load(cache_file) as loaded:
+            return {condition: loaded[condition] for condition in conditions}
+    signals = recording.load()
+    with warnings.catch_warnings():
+        # Fully missing channels are expected in aligned data; their NaN statistics are fine.
+        warnings.simplefilter("ignore", RuntimeWarning)
+        aligned = preprocess_moments(signals.align(channel_list).astype(np.float64))
+        responses = block_responses(aligned, signals.time, signals.events, conditions, skip)
+    np.savez(cache_file, **responses)
+    return responses
+
+
+def select_repeated_participants(recordings_table, task, split, max_participants, seed):
+    """Participants with at least two sessions of `task`, deterministic under `seed`."""
+    table = recordings_table[recordings_table["task"] == task]
+    if split:
+        table = table[table["split"].isin([split] if isinstance(split, str) else split)]
+    counts = table.groupby("participant_id").size()
+    repeated = counts[counts >= 2].index.to_numpy()
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(repeated))
+    chosen = repeated[order]
+    if max_participants:
+        chosen = chosen[:max_participants]
+    return sorted(chosen)
+
+
+def _pairwise_summary(correlations: list[dict[str, float]]) -> dict[str, Any]:
+    out: dict[str, Any] = {"n_pairs": len(correlations)}
+    for moment in MOMENTS:
+        values = [c[moment] for c in correlations if np.isfinite(c[moment])]
+        out[moment] = {
+            "mean": float(np.mean(values)) if values else float("nan"),
+            "std": float(np.std(values)) if values else float("nan"),
+            "n": len(values),
+        }
+    return out
+
+
+def fingerprinting_report(within_pairs):
+    """For each participant's second-session topography, rank first-session matches.
+
+    Identification accuracy is the fraction of participants whose own first session is the
+    nearest match. Chance level is 1 / n_participants.
+    """
+    by_moment: dict[str, Any] = {}
+    participants = sorted(within_pairs)
+    n = len(participants)
+    for moment in MOMENTS:
+        correct = 0
+        evaluated = 0
+        for probe in participants:
+            probe_topo = within_pairs[probe]["sessions"][1]["topography"]
+            scores = []
+            for candidate in participants:
+                cand_topo = within_pairs[candidate]["sessions"][0]["topography"]
+                corr = correlation_per_moment(probe_topo, cand_topo)[moment]
+                scores.append((corr, candidate))
+            finite = [(c, p) for c, p in scores if np.isfinite(c)]
+            if len(finite) < 2:
+                continue
+            evaluated += 1
+            best = max(finite)[1]
+            correct += int(best == probe)
+        by_moment[moment] = {
+            "identification_accuracy": correct / evaluated if evaluated else float("nan"),
+            "evaluated": evaluated,
+            "participants": n,
+            "chance": 1.0 / n if n else float("nan"),
+        }
+    return by_moment
+
+
+def run_reliability(
+    task: str,
+    condition_a: str,
+    condition_b: str,
+    *,
+    split: str | None = None,
+    max_participants: int | None = None,
+    seed: int = 0,
+    skip: float = 5.0,
+    cache_dir: str | Path = "data/kernel-cache",
+    topo_cache_dir: str | Path = "data/topo-cache",
+) -> dict[str, Any]:
+    """Run the full analysis. Downloads only the SNIRF files of the selected participants."""
+    import kernel_open_datasets as kod
+
+    recordings = kod.load_recordings("KernelCo/cognitive-aging", task=task, cache_dir=cache_dir)
+    participants = select_repeated_participants(
+        recordings.table, task, split, max_participants, seed
+    )
+    if len(participants) < 3:
+        raise ValueError(f"need at least 3 repeated participants, got {len(participants)}")
+    selection = recordings.query("participant_id in @participants")
+    channel_list = selection.channel_list()
+    selection.download()
+
+    # Extraction, one participant at a time; sessions sorted so the pairing is deterministic.
+    by_id = {recording.id: recording for recording in selection}
+    within_pairs: dict[str, Any] = {}
+    for participant in participants:
+        rows = selection.table[selection.table["participant_id"] == participant].sort_values(
+            "session_id"
+        )
+        sessions = []
+        for row in rows.head(2).itertuples():
+            recording = by_id[row.recording_id]
+            responses = extract_topography(
+                recording, channel_list, sorted({condition_a, condition_b}), skip, topo_cache_dir
+            )
+            sessions.append(
+                {
+                    "recording_id": row.recording_id,
+                    "session_id": str(row.session_id),
+                    "topography": contrast_topography(responses, condition_a, condition_b),
+                }
+            )
+        within_pairs[participant] = {"sessions": sessions}
+
+    # Within-person correlations.
+    within = [
+        correlation_per_moment(pair["sessions"][0]["topography"], pair["sessions"][1]["topography"])
+        for pair in within_pairs.values()
+    ]
+
+    # Between-person correlations on first sessions only, so every pair is independent.
+    first_sessions = {
+        participant: pair["sessions"][0]["topography"]
+        for participant, pair in within_pairs.items()
+    }
+    participants_sorted = sorted(first_sessions)
+    between = []
+    for i, left in enumerate(participants_sorted):
+        for right in participants_sorted[i + 1 :]:
+            between.append(
+                correlation_per_moment(first_sessions[left], first_sessions[right])
+            )
+
+    fingerprint = fingerprinting_report(within_pairs)
+
+    discriminability = {}
+    within_summary = _pairwise_summary(within)
+    between_summary = _pairwise_summary(between)
+    for moment in MOMENTS:
+        w = within_summary[moment]["mean"]
+        b = between_summary[moment]["mean"]
+        discriminability[moment] = {
+            "within_minus_between": w - b if np.isfinite(w) and np.isfinite(b) else float("nan")
+        }
+
+    return {
+        "task": task,
+        "contrast": f"{condition_a} - {condition_b}",
+        "skip_seconds": skip,
+        "split": split,
+        "participants": len(within_pairs),
+        "shared_channels": int(len(channel_list)),
+        "downloaded_mb": round(float(selection.table["snirf_size"].sum() / 1e6), 1),
+        "within_person": within_summary,
+        "between_person": between_summary,
+        "discriminability": discriminability,
+        "fingerprinting": fingerprint,
+        "interpretation": (
+            "within_person should exceed between_person if the contrast topography is a stable "
+            "individual trait. identification_accuracy above chance means the topography is a "
+            "fingerprint. Compare moments: if mean/variance are noise-dominated their values "
+            "will be lower than sum; if they carry brain-specific signal they can be higher."
+        ),
+    }
+
+
+def write_report(report: dict[str, Any], output: str | Path) -> Path:
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(report, indent=2) + "\n")
+    return path

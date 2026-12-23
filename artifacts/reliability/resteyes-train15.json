@@ -1,0 +1,77 @@
+{
+  "task": "resteyes",
+  "contrast": "Open - Closed",
+  "skip_seconds": 5.0,
+  "split": "train",
+  "participants": 15,
+  "shared_channels": 1918,
+  "downloaded_mb": 1272.1,
+  "within_person": {
+    "n_pairs": 15,
+    "sum": {
+      "mean": 0.17725508008478427,
+      "std": 0.2996131047441367,
+      "n": 15
+    },
+    "mean": {
+      "mean": 0.33697650490541026,
+      "std": 0.15685903916089888,
+      "n": 15
+    },
+    "variance": {
+      "mean": 0.24758933270680722,
+      "std": 0.16704406786941034,
+      "n": 15
+    }
+  },
+  "between_person": {
+    "n_pairs": 105,
+    "sum": {
+      "mean": 0.035583017041873215,
+      "std": 0.15880925315531166,
+      "n": 105
+    },
+    "mean": {
+      "mean": 0.2669615838522275,
+      "std": 0.16359296690417804,
+      "n": 105
+    },
+    "variance": {
+      "mean": 0.1178862853317845,
+      "std": 0.1121602998902789,
+      "n": 105
+    }
+  },
+  "discriminability": {
+    "sum": {
+      "within_minus_between": 0.14167206304291105
+    },
+    "mean": {
+      "within_minus_between": 0.07001492105318274
+    },
+    "variance": {
+      "within_minus_between": 0.12970304737502272
+    }
+  },
+  "fingerprinting": {
+    "sum": {
+      "identification_accuracy": 0.3333333333333333,
+      "evaluated": 15,
+      "participants": 15,
+      "chance": 0.06666666666666667
+    },
+    "mean": {
+      "identification_accuracy": 0.4,
+      "evaluated": 15,
+      "participants": 15,
+      "chance": 0.06666666666666667
+    },
+    "variance": {
+      "identification_accuracy": 0.4666666666666667,
+      "evaluated": 15,
+      "participants": 15,
+      "chance": 0.06666666666666667
+    }
+  },
+  "interpretation": "within_person should exceed between_person if the contrast topography is a stable individual trait. identification_accuracy above chance means the topography is a fingerprint. Compare moments: if mean/variance are noise-dominated their values will be lower than sum; if they carry brain-specific signal they can be higher."
+}
