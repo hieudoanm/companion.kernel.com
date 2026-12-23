@@ -271,6 +271,29 @@ others near zero): no strong evidence in `resteyes` that older adults have less 
 topographies. The cognitive tasks, where the paper's midlife reorganization was found, are the
 more relevant test bed.
 
+### Cognitive task: nback 2-Back − Control (30 train participants)
+
+Same analysis on a working-memory task (`artifacts/reliability/nback-train30.json`, 4.3 GB).
+Fully observed channels (152):
+
+| Moment | within r | discriminability | fingerprinting (chance 3.3%) |
+|---|---:|---:|---:|
+| sum | 0.289 | 0.130 | 16.7% |
+| mean | — | 0.100 | 23.3% |
+| variance | **0.403** | 0.105 | **36.7%** |
+
+The picture reverses relative to `resteyes`: for a cognitive task the `variance` moment is the
+strongest fingerprint by a wide margin — more than double `sum` on identical, fully observed
+channels. The dropout-mask control remains dominant (86.2%), replicating the leakage finding
+independently. A preliminary age analysis also differs from `resteyes`: within-person stability
+*increases* with age in nback (r = 0.52 for `sum`, 0.45 for `variance`, n = 30), a correlation
+worth testing at scale before interpreting — it may reflect age-related signal-quality or
+behavioral-strategy differences rather than neurophysiology.
+
+Across both tasks the conclusion is consistent: the moments discarded by continuous-wave
+pipelines carry stable, person-specific signal, and which moment dominates depends on the task —
+exactly why an encoder should use all three rather than `sum` alone.
+
 ## Modeling scaffold
 
 `kernel_cognitive_aging_fm.modeling.tdfnirs` contains a small transformer encoder whose tokens

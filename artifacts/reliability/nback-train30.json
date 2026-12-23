@@ -1,0 +1,578 @@
+{
+  "task": "nback",
+  "contrast": "2-Back - Control",
+  "skip_seconds": 5.0,
+  "split": "train",
+  "participants": 30,
+  "shared_channels": 1918,
+  "downloaded_mb": 4342.5,
+  "within_person": {
+    "n_pairs": 30,
+    "sum": {
+      "mean": 0.3218984667479337,
+      "std": 0.20108832524398185,
+      "n": 30
+    },
+    "mean": {
+      "mean": 0.20891721994061427,
+      "std": 0.21039065064448528,
+      "n": 30
+    },
+    "variance": {
+      "mean": 0.4026874928528981,
+      "std": 0.15395617785316337,
+      "n": 30
+    }
+  },
+  "between_person": {
+    "n_pairs": 435,
+    "sum": {
+      "mean": 0.14059650372730556,
+      "std": 0.18031526055521174,
+      "n": 435
+    },
+    "mean": {
+      "mean": 0.09734659282125882,
+      "std": 0.21185472040913123,
+      "n": 435
+    },
+    "variance": {
+      "mean": 0.24116107827506725,
+      "std": 0.1468769017106022,
+      "n": 435
+    }
+  },
+  "discriminability": {
+    "sum": {
+      "within_minus_between": 0.18130196302062815
+    },
+    "mean": {
+      "within_minus_between": 0.11157062711935545
+    },
+    "variance": {
+      "within_minus_between": 0.16152641457783087
+    }
+  },
+  "fingerprinting": {
+    "sum": {
+      "identification_accuracy": 0.36666666666666664,
+      "evaluated": 30,
+      "participants": 30,
+      "chance": 0.03333333333333333
+    },
+    "mean": {
+      "identification_accuracy": 0.3,
+      "evaluated": 30,
+      "participants": 30,
+      "chance": 0.03333333333333333
+    },
+    "variance": {
+      "identification_accuracy": 0.5,
+      "evaluated": 30,
+      "participants": 30,
+      "chance": 0.03333333333333333
+    }
+  },
+  "controls": {
+    "dropout_mask": {
+      "within_person": {
+        "n_pairs": 30,
+        "sum": {
+          "mean": 0.6552705561775888,
+          "std": 0.12097408231631063,
+          "n": 29
+        },
+        "mean": {
+          "mean": 0.6552705561775888,
+          "std": 0.12097408231631063,
+          "n": 29
+        },
+        "variance": {
+          "mean": 0.6552705561775888,
+          "std": 0.12097408231631063,
+          "n": 29
+        }
+      },
+      "between_person": {
+        "n_pairs": 435,
+        "sum": {
+          "mean": 0.2882831113255655,
+          "std": 0.1978998646776364,
+          "n": 406
+        },
+        "mean": {
+          "mean": 0.2882831113255655,
+          "std": 0.1978998646776364,
+          "n": 406
+        },
+        "variance": {
+          "mean": 0.2882831113255655,
+          "std": 0.1978998646776364,
+          "n": 406
+        }
+      },
+      "fingerprinting": {
+        "sum": {
+          "identification_accuracy": 0.8620689655172413,
+          "evaluated": 29,
+          "participants": 30,
+          "chance": 0.03333333333333333
+        },
+        "mean": {
+          "identification_accuracy": 0.8620689655172413,
+          "evaluated": 29,
+          "participants": 30,
+          "chance": 0.03333333333333333
+        },
+        "variance": {
+          "identification_accuracy": 0.8620689655172413,
+          "evaluated": 29,
+          "participants": 30,
+          "chance": 0.03333333333333333
+        }
+      },
+      "note": "Fingerprinting from the binary observed/missing channel pattern alone, with no signal values. High accuracy here means dropout patterns are stable and person-specific; signal-based fingerprinting must exceed this control. Constant masks (no dropout at all) yield undefined correlations."
+    },
+    "common_channels": {
+      "n_channels": 152,
+      "within_person": {
+        "n_pairs": 30,
+        "sum": {
+          "mean": 0.28907913117188017,
+          "std": 0.23057240232720883,
+          "n": 30
+        },
+        "mean": {
+          "mean": 0.20426025400451886,
+          "std": 0.28288412904524435,
+          "n": 30
+        },
+        "variance": {
+          "mean": 0.3620471523110191,
+          "std": 0.2081427975643746,
+          "n": 30
+        }
+      },
+      "between_person": {
+        "n_pairs": 435,
+        "sum": {
+          "mean": 0.1592922783687452,
+          "std": 0.22174547176370252,
+          "n": 435
+        },
+        "mean": {
+          "mean": 0.10402106394695756,
+          "std": 0.266711630510489,
+          "n": 435
+        },
+        "variance": {
+          "mean": 0.256992474462746,
+          "std": 0.17812651554538153,
+          "n": 435
+        }
+      },
+      "discriminability": {
+        "sum": {
+          "within_minus_between": 0.12978685280313496
+        },
+        "mean": {
+          "within_minus_between": 0.1002391900575613
+        },
+        "variance": {
+          "within_minus_between": 0.1050546778482731
+        }
+      },
+      "fingerprinting": {
+        "sum": {
+          "identification_accuracy": 0.16666666666666666,
+          "evaluated": 30,
+          "participants": 30,
+          "chance": 0.03333333333333333
+        },
+        "mean": {
+          "identification_accuracy": 0.23333333333333334,
+          "evaluated": 30,
+          "participants": 30,
+          "chance": 0.03333333333333333
+        },
+        "variance": {
+          "identification_accuracy": 0.36666666666666664,
+          "evaluated": 30,
+          "participants": 30,
+          "chance": 0.03333333333333333
+        }
+      },
+      "note": "Same analysis restricted to channels fully observed in every recording. Fingerprinting here cannot be driven by dropout patterns; if it survives, the topography carries stable person-specific signal."
+    },
+    "separation": {
+      "short": {
+        "n_channels": 44,
+        "within_person": {
+          "n_pairs": 30,
+          "sum": {
+            "mean": 0.12728012509185296,
+            "std": 0.19995971381479277,
+            "n": 30
+          },
+          "mean": {
+            "mean": 0.1344385751600221,
+            "std": 0.16118451345763793,
+            "n": 30
+          },
+          "variance": {
+            "mean": 0.2849963007698044,
+            "std": 0.20524468634426382,
+            "n": 30
+          }
+        },
+        "between_person": {
+          "n_pairs": 435,
+          "sum": {
+            "mean": 0.04514902992737802,
+            "std": 0.1704572512081817,
+            "n": 435
+          },
+          "mean": {
+            "mean": 0.04569391303890647,
+            "std": 0.31758357078531946,
+            "n": 435
+          },
+          "variance": {
+            "mean": 0.09565560212736131,
+            "std": 0.20258387283748602,
+            "n": 435
+          }
+        },
+        "discriminability": {
+          "sum": {
+            "within_minus_between": 0.08213109516447495
+          },
+          "mean": {
+            "within_minus_between": 0.08874466212111565
+          },
+          "variance": {
+            "within_minus_between": 0.18934069864244313
+          }
+        },
+        "fingerprinting": {
+          "sum": {
+            "identification_accuracy": 0.1,
+            "evaluated": 30,
+            "participants": 30,
+            "chance": 0.03333333333333333
+          },
+          "mean": {
+            "identification_accuracy": 0.1,
+            "evaluated": 30,
+            "participants": 30,
+            "chance": 0.03333333333333333
+          },
+          "variance": {
+            "identification_accuracy": 0.26666666666666666,
+            "evaluated": 30,
+            "participants": 30,
+            "chance": 0.03333333333333333
+          }
+        }
+      },
+      "long": {
+        "n_channels": 25,
+        "within_person": {
+          "n_pairs": 30,
+          "sum": {
+            "mean": 0.3530415506892767,
+            "std": 0.25557840405477406,
+            "n": 30
+          },
+          "mean": {
+            "mean": 0.23107371573478439,
+            "std": 0.3236104385451287,
+            "n": 30
+          },
+          "variance": {
+            "mean": 0.27009912472672354,
+            "std": 0.2892308759889333,
+            "n": 30
+          }
+        },
+        "between_person": {
+          "n_pairs": 435,
+          "sum": {
+            "mean": 0.11818327462226838,
+            "std": 0.30801897528585526,
+            "n": 435
+          },
+          "mean": {
+            "mean": 0.08963747399094424,
+            "std": 0.22723077324663477,
+            "n": 435
+          },
+          "variance": {
+            "mean": 0.11336892175025383,
+            "std": 0.253505338687453,
+            "n": 435
+          }
+        },
+        "discriminability": {
+          "sum": {
+            "within_minus_between": 0.2348582760670083
+          },
+          "mean": {
+            "within_minus_between": 0.14143624174384015
+          },
+          "variance": {
+            "within_minus_between": 0.15673020297646972
+          }
+        },
+        "fingerprinting": {
+          "sum": {
+            "identification_accuracy": 0.1,
+            "evaluated": 30,
+            "participants": 30,
+            "chance": 0.03333333333333333
+          },
+          "mean": {
+            "identification_accuracy": 0.16666666666666666,
+            "evaluated": 30,
+            "participants": 30,
+            "chance": 0.03333333333333333
+          },
+          "variance": {
+            "identification_accuracy": 0.1,
+            "evaluated": 30,
+            "participants": 30,
+            "chance": 0.03333333333333333
+          }
+        }
+      },
+      "note": "short <= 15 mm (scalp/systemic-dominated), long >= 30 mm (brain-sensitive), both within fully observed channels. If fingerprinting is as strong on short as on long channels, the stable signal is systemic or artifactual rather than brain-specific; stronger long-channel stability indicates brain physiology."
+    }
+  },
+  "age_analysis": {
+    "per_participant": [
+      {
+        "participant_id": "sub-0a30657a",
+        "age": 33.0,
+        "sum": -0.1497812242472422,
+        "mean": -0.19270728378659066,
+        "variance": 0.05501049475149531
+      },
+      {
+        "participant_id": "sub-0b0cd05e",
+        "age": 66.0,
+        "sum": 0.3664828039369199,
+        "mean": 0.2298948010692872,
+        "variance": 0.6738917566259485
+      },
+      {
+        "participant_id": "sub-11916a4e",
+        "age": 64.0,
+        "sum": 0.2435463778860986,
+        "mean": 0.0045704076532605015,
+        "variance": 0.35000109561501164
+      },
+      {
+        "participant_id": "sub-1215f3fb",
+        "age": 41.0,
+        "sum": 0.35724265041765213,
+        "mean": 0.5461571402380488,
+        "variance": 0.5065372144242728
+      },
+      {
+        "participant_id": "sub-1310398e",
+        "age": 59.0,
+        "sum": 0.5074929136124477,
+        "mean": 0.38175658558930553,
+        "variance": 0.6029485390982952
+      },
+      {
+        "participant_id": "sub-18339a1f",
+        "age": 66.0,
+        "sum": 0.46932741726642163,
+        "mean": 0.24119470494753298,
+        "variance": 0.3288704298478097
+      },
+      {
+        "participant_id": "sub-1eb799a2",
+        "age": 51.0,
+        "sum": 0.5893814628691759,
+        "mean": 0.441215460012428,
+        "variance": 0.5755993013807853
+      },
+      {
+        "participant_id": "sub-2c7961a0",
+        "age": 48.0,
+        "sum": 0.04495378056903593,
+        "mean": -0.10445797016487926,
+        "variance": 0.04967596383768625
+      },
+      {
+        "participant_id": "sub-3343c413",
+        "age": 79.0,
+        "sum": 0.4473534644092273,
+        "mean": 0.23467652648990783,
+        "variance": 0.5023215575502687
+      },
+      {
+        "participant_id": "sub-336d3743",
+        "age": 56.0,
+        "sum": 0.5894554902839506,
+        "mean": 0.2322379385017552,
+        "variance": 0.3432633267045097
+      },
+      {
+        "participant_id": "sub-40ee8b44",
+        "age": 66.0,
+        "sum": 0.40436425305973706,
+        "mean": 0.4532674734795368,
+        "variance": 0.44601720725548794
+      },
+      {
+        "participant_id": "sub-47ae0544",
+        "age": 36.0,
+        "sum": 0.028329673460243822,
+        "mean": 0.17143267444014784,
+        "variance": 0.35453090814046995
+      },
+      {
+        "participant_id": "sub-4d2897ad",
+        "age": 53.0,
+        "sum": -0.13011946069368036,
+        "mean": -0.3357584038810317,
+        "variance": 0.21781725551689152
+      },
+      {
+        "participant_id": "sub-5c549413",
+        "age": 39.0,
+        "sum": 0.3615792698974792,
+        "mean": -0.08766736994081166,
+        "variance": 0.313148184178985
+      },
+      {
+        "participant_id": "sub-62358ad9",
+        "age": 68.0,
+        "sum": 0.5688089715625252,
+        "mean": 0.3481630549404545,
+        "variance": 0.5453696953232902
+      },
+      {
+        "participant_id": "sub-63ced11b",
+        "age": 45.0,
+        "sum": 0.1467436549325966,
+        "mean": 0.30934710382534963,
+        "variance": 0.17515055567263704
+      },
+      {
+        "participant_id": "sub-715839f2",
+        "age": 51.0,
+        "sum": 0.10272712598505641,
+        "mean": 0.03749664371614312,
+        "variance": 0.401435054030805
+      },
+      {
+        "participant_id": "sub-78bb4b52",
+        "age": 61.0,
+        "sum": 0.5824825403558043,
+        "mean": 0.44021012605375187,
+        "variance": 0.5045066421601804
+      },
+      {
+        "participant_id": "sub-90e1fcc2",
+        "age": 67.0,
+        "sum": 0.5101916642390287,
+        "mean": 0.21768901990557235,
+        "variance": 0.4217404685912015
+      },
+      {
+        "participant_id": "sub-ad04e3e3",
+        "age": 64.0,
+        "sum": 0.20375003173072037,
+        "mean": 0.021477000677606762,
+        "variance": 0.33597647239709433
+      },
+      {
+        "participant_id": "sub-b8c17f9d",
+        "age": 52.0,
+        "sum": 0.3413160565260654,
+        "mean": 0.17363554877819573,
+        "variance": 0.4117929186587492
+      },
+      {
+        "participant_id": "sub-c566ec6a",
+        "age": 64.0,
+        "sum": 0.5381241654830848,
+        "mean": 0.41040434806094933,
+        "variance": 0.632892567913438
+      },
+      {
+        "participant_id": "sub-c6c41dca",
+        "age": 47.0,
+        "sum": 0.3168754719686766,
+        "mean": 0.24276682623766693,
+        "variance": 0.5079511464715614
+      },
+      {
+        "participant_id": "sub-d7706657",
+        "age": 70.0,
+        "sum": 0.1741473260770517,
+        "mean": 0.4138808048034707,
+        "variance": 0.37562629595318725
+      },
+      {
+        "participant_id": "sub-e4849971",
+        "age": 60.0,
+        "sum": 0.39037975584724116,
+        "mean": 0.22780775046467996,
+        "variance": 0.6164848599006354
+      },
+      {
+        "participant_id": "sub-e6e6236c",
+        "age": 51.0,
+        "sum": 0.26396554083368745,
+        "mean": 0.3192536290054421,
+        "variance": 0.33915928189692085
+      },
+      {
+        "participant_id": "sub-ecc23337",
+        "age": 64.0,
+        "sum": 0.24097384581122971,
+        "mean": 0.33446185271214735,
+        "variance": 0.35528601381353603
+      },
+      {
+        "participant_id": "sub-f5a6dace",
+        "age": 54.0,
+        "sum": 0.40275152623810107,
+        "mean": 0.3647283692969752,
+        "variance": 0.4589841742901852
+      },
+      {
+        "participant_id": "sub-f8153d8d",
+        "age": 75.0,
+        "sum": 0.5107279337889131,
+        "mean": 0.28181682275781705,
+        "variance": 0.457150621031168
+      },
+      {
+        "participant_id": "sub-ff6ad067",
+        "age": 53.0,
+        "sum": 0.23337951833076068,
+        "mean": -0.0914349876656925,
+        "variance": 0.2214847825544353
+      }
+    ],
+    "sum": {
+      "stability_age_correlation": 0.5175598743326407,
+      "n": 30
+    },
+    "mean": {
+      "stability_age_correlation": 0.33109159809408484,
+      "n": 30
+    },
+    "variance": {
+      "stability_age_correlation": 0.45364636440329936,
+      "n": 30
+    }
+  },
+  "interpretation": "within_person should exceed between_person if the contrast topography is a stable individual trait. identification_accuracy above chance means the topography is a fingerprint. Compare moments: if mean/variance are noise-dominated their values will be lower than sum; if they carry brain-specific signal they can be higher."
+}
