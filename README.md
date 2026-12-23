@@ -279,8 +279,8 @@ Fully observed channels (152):
 | Moment | within r | discriminability | fingerprinting (chance 3.3%) |
 |---|---:|---:|---:|
 | sum | 0.289 | 0.130 | 16.7% |
-| mean | — | 0.100 | 23.3% |
-| variance | **0.403** | 0.105 | **36.7%** |
+| mean | 0.204 | 0.100 | 23.3% |
+| variance | **0.362** | 0.105 | **36.7%** |
 
 The picture reverses relative to `resteyes`: for a cognitive task the `variance` moment is the
 strongest fingerprint by a wide margin — more than double `sum` on identical, fully observed
