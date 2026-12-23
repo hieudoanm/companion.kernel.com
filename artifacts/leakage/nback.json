@@ -1,0 +1,118 @@
+{
+  "task": "nback",
+  "include_rest": false,
+  "windows": 10371,
+  "source_events": 2076,
+  "window_seconds": 10.0,
+  "window_stride": 10.0,
+  "skip": 0.0,
+  "recordings": 346,
+  "participants": 205,
+  "classes": [
+    "1-Back",
+    "2-Back",
+    "Control"
+  ],
+  "class_counts": {
+    "train": {
+      "1-Back": 2418,
+      "2-Back": 2416,
+      "Control": 2418
+    },
+    "validation": {
+      "1-Back": 529,
+      "2-Back": 530,
+      "Control": 530
+    },
+    "test": {
+      "1-Back": 510,
+      "2-Back": 510,
+      "Control": 510
+    }
+  },
+  "baselines": {
+    "majority": {
+      "validation": {
+        "accuracy": 0.3329137822529893,
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.16650928548945546,
+        "n": 1589
+      },
+      "test": {
+        "accuracy": 0.3333333333333333,
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.16666666666666666,
+        "n": 1530
+      }
+    },
+    "time_only_linear": {
+      "validation": {
+        "accuracy": 0.3146633102580239,
+        "balanced_accuracy": 0.3144939425283257,
+        "macro_f1": 0.278085198333386,
+        "n": 1589
+      },
+      "test": {
+        "accuracy": 0.33137254901960783,
+        "balanced_accuracy": 0.33137254901960783,
+        "macro_f1": 0.30511176378512417,
+        "n": 1530
+      }
+    },
+    "time_only_tree": {
+      "validation": {
+        "accuracy": 0.9962240402769037,
+        "balanced_accuracy": 0.996219281663516,
+        "macro_f1": 0.9962226867077094,
+        "n": 1589
+      },
+      "test": {
+        "accuracy": 0.9921568627450981,
+        "balanced_accuracy": 0.9921568627450981,
+        "macro_f1": 0.9921593794352094,
+        "n": 1530
+      }
+    },
+    "time_plus_session_device_tree": {
+      "validation": {
+        "accuracy": 0.9974826935179358,
+        "balanced_accuracy": 0.9974795211090107,
+        "macro_f1": 0.9974818450300323,
+        "n": 1589
+      },
+      "test": {
+        "accuracy": 0.9980392156862745,
+        "balanced_accuracy": 0.9980392156862745,
+        "macro_f1": 0.9980391987243258,
+        "n": 1530
+      }
+    },
+    "recording_quality": {
+      "validation": {
+        "accuracy": 0.33354310887350536,
+        "balanced_accuracy": 0.333487891001177,
+        "macro_f1": 0.32665878372370377,
+        "n": 1589
+      },
+      "test": {
+        "accuracy": 0.3333333333333333,
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.3184763625414032,
+        "n": 1530
+      }
+    }
+  },
+  "interpretation": {
+    "time_only_linear": "Linear control for monotonic drift. It is a weak lower bound, not the primary block-order control.",
+    "time_only_tree": "Nonlinear control for fixed or alternating block order. A signal model should beat this before claiming neural decoding.",
+    "time_plus_session_device_tree": "Stronger nonlinear protocol-confound control adding visit number and headset.",
+    "recording_quality": "Control for metadata shortcuts including duration, channel count, channel share and sampling rate.",
+    "missingness_mask": "Optional control using which source-detector pairs survived quality checks."
+  },
+  "metadata_revision": "b55fbdcbffc7705f3f2b5b2c32203c41f995fe65",
+  "caveats": [
+    "These are controls, not neural decoding results.",
+    "Use the predefined participant-wise splits; do not randomly split windows.",
+    "Channel names are namespaced by headset because names are not comparable across generations."
+  ]
+}

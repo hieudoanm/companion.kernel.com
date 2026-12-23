@@ -1,0 +1,260 @@
+# kernel.cognitive.aging.fm
+
+Leakage-aware benchmarking and time-domain fNIRS (TD-fNIRS) representation learning for the
+[Kernel Cognitive Aging dataset](https://huggingface.co/datasets/KernelCo/cognitive-aging)
+([OpenNeuro ds009191](https://openneuro.org/datasets/ds009191/versions/1.0.1)).
+
+The project is designed for machines that cannot store the full dataset. It separates four very
+different kinds of data:
+
+| Data | Approximate size | Downloaded by default? |
+|---|---:|---|
+| Hugging Face metadata tables | a few MB | yes |
+| Per-recording `channels.tsv` files | hundreds of KB each | only when requested |
+| Selected SNIRF recordings | tens of MB each | never automatically |
+| Full OpenNeuro dataset | about 265–267 GB | never |
+
+## Goals
+
+1. Establish leakage-aware controls before claiming neural decoding.
+2. Measure whether TD-fNIRS `mean` and `variance` moments add information beyond intensity (`sum`).
+3. Evaluate dense whole-head, geometry-aware representations.
+4. Prepare a careful foundation-model/adapter path rather than training a large model prematurely.
+
+The current implementation provides the first milestone:
+
+- metadata ingestion
+- task summaries
+- small recording-selection manifests
+- selective, byte-capped downloads
+- no-signal leakage baselines
+- window planning without signal downloads
+- a small PyTorch TD-fNIRS encoder scaffold
+
+## Important caveat
+
+A high condition-decoding score is not necessarily evidence of neural decoding. The dataset authors
+document strong shortcuts:
+
+- blocks occur in nearly fixed order;
+- slow drift can reveal time within a recording;
+- missing channels correlate with age and sex;
+- headset generation is confounded with task and age;
+- recording duration can reveal behavior in self-paced tasks.
+
+Therefore every neural model should be compared with the controls implemented here.
+
+## Installation
+
+Use Python 3.11–3.13. With [`uv`](https://docs.astral.sh/uv/):
+
+```bash
+uv sync --python 3.12 --group dev
+```
+
+For the official Kernel signal loader:
+
+```bash
+uv sync --python 3.12 --group dev --extra signals
+```
+
+For the optional PyTorch model scaffold:
+
+```bash
+uv sync --python 3.12 --group dev --extra torch
+```
+
+Or install normally:
+
+```bash
+pip install -e .
+```
+
+## Quickstart
+
+### 1. Inspect metadata only
+
+```bash
+uv run kca-fm summary
+```
+
+This downloads only the small parquet metadata tables into `data/metadata/`.
+
+### 2. Create a tiny smoke-test manifest
+
+```bash
+uv run kca-fm select \
+  --task resteyes \
+  --split train \
+  --per-task 2 \
+  --strategy smallest \
+  --output artifacts/manifests/resteyes-smoke.csv
+```
+
+`smallest` is only for cheap smoke tests because it biases the sample. Use `random` for analysis
+subsets.
+
+### 3. Preview what would be downloaded
+
+```bash
+uv run kca-fm download artifacts/manifests/resteyes-smoke.csv \
+  --kind channels \
+  --max-mb 20 \
+  --dry-run
+```
+
+### 4. Download only selected channel-layout files
+
+```bash
+uv run kca-fm download artifacts/manifests/resteyes-smoke.csv \
+  --kind channels \
+  --max-mb 20
+```
+
+No `.snirf` signal is downloaded unless `--kind snirf` is explicitly passed.
+
+### 5. Run no-signal leakage baselines
+
+```bash
+uv run kca-fm leakage \
+  --task resteyes \
+  --output artifacts/leakage/resteyes.json
+```
+
+This uses metadata only and evaluates:
+
+- majority baseline
+- time-only baseline
+- time + session + headset baseline
+- recording-quality baseline
+
+To include the exact missing-channel-mask control, run:
+
+```bash
+uv run kca-fm leakage \
+  --task resteyes \
+  --with-mask \
+  --max-channels-mb 100 \
+  --output artifacts/leakage/resteyes-with-mask.json
+```
+
+This downloads `channels.tsv` files for that task, not the large SNIRF signals.
+
+### 6. Plan windows without downloading signals
+
+Requires the `signals` extra:
+
+```bash
+uv run kca-fm plan-windows \
+  --task resteyes \
+  --split train \
+  --seconds 16 \
+  --event Open \
+  --event Closed
+```
+
+The command reports the number of windows and the uncompressed cache they would require. It does
+not download SNIRF files.
+
+## Verified baseline results
+
+Measured with the commands above on the frozen metadata revision `b55fbdcb` (test split,
+balanced accuracy):
+
+| Control | resteyes (Open/Closed) | nback (Control/1B/2B) | intelligence (Easy/Hard) |
+|---|---:|---:|---:|
+| majority | 0.500 | 0.333 | 0.500 |
+| time-only, linear | 0.674 | 0.331 | 0.500 |
+| time-only, decision tree | **1.000** | **0.992** | 0.548 |
+| time + session + headset, tree | 1.000 | 0.998 | 0.855 |
+| recording quality | 0.507 | 0.333 | 0.500 |
+| missing-channel mask | 0.501 | — | — |
+
+These reproduce the shortcuts reported by the dataset authors: block timing alone is nearly a
+perfect classifier on `resteyes` and `nback`. Any neural-signal model must therefore demonstrate
+performance **beyond** these controls, or use evaluation designs where the timing shortcut cannot
+apply (for example, shuffled-time control windows or within-block decoding).
+
+The missing-channel mask does not predict block condition on `resteyes` (balanced accuracy 0.501),
+as expected: missingness leaks demographics and signal quality rather than the task design. It is
+still an essential control because it is highly predictive of age and sex. The mask run downloaded
+only about 60 MB of `channels.tsv` files — no SNIRF signals.
+
+Artifacts from the verified runs are in `artifacts/leakage/`.
+
+## Modeling scaffold
+
+`kernel_cognitive_aging_fm.modeling.tdfnirs` contains a small transformer encoder whose tokens
+represent one source-detector pair over one time patch. Unlike continuous-wave-only encoders, the
+input can contain all six measurements per timepoint:
+
+```text
+2 wavelengths × 3 moments = 6 values
+```
+
+Input shape:
+
+```text
+(batch, time, channel, wavelength, moment)
+```
+
+The scaffold includes:
+
+- moment/time patching
+- Fourier spatial embeddings
+- sinusoidal patch-time embeddings
+- missing-token masks
+- pooled representations for probes
+
+It is not yet pretrained. The next step is evidence gathering: determine whether all-moment input
+beats intensity-only input under the leakage-aware evaluation protocol.
+
+## Evaluation principles
+
+1. Keep the dataset's participant-wise train/validation/test splits.
+2. Use the test split only for final evaluation.
+3. Always report time-only and recording-quality controls.
+4. Add the exact missingness-mask control where feasible.
+5. Stratify results by headset, age, sex, race, and signal quality.
+6. Do not randomly split windows from the same participant across train and test.
+7. Do not treat classification performance as evidence of clinical utility.
+
+## Dataset limitations relevant to modeling
+
+- Events are mostly block-level; individual responses and trial-level behavior are generally absent.
+- The public participant table does not include the paper's cognitive-performance factor or mental
+  health scores.
+- Channel positions are nominal headset positions, not measured per participant.
+- There are three headset generations with partially incompatible layouts.
+- Signals are minimally processed and contain drift, physiology, and motion artifacts.
+- The sample is useful for aging research but is not a clinical-diagnosis cohort.
+
+## Relation to Universal Brain Model
+
+Meta's Universal Brain Model is an important baseline because it already supports fNIRS. However,
+its public pipeline treats Kernel-style TD-fNIRS approximately as continuous-wave data by using the
+zeroth moment (`sum`) and dropping `mean` and `variance`. This project explicitly tests whether
+those discarded moments and the dense montage improve representations.
+
+Universal Brain Model weights are CC BY-NC 4.0; do not use them commercially without appropriate
+permission. No Meta weights are downloaded by this project at this stage.
+
+## Verification
+
+```bash
+uv run pytest
+uv run ruff check .
+```
+
+## Citation
+
+If you use the dataset, cite the dataset and paper requested by Kernel:
+
+- Chekin et al. (2026), *Brain dynamics supporting high cognitive performance reorganize after
+  midlife*, bioRxiv. DOI: `10.64898/2026.06.02.729404`
+- OpenNeuro dataset DOI: `10.18112/openneuro.ds009191.v1.0.1`
+
+## License
+
+MIT. The dataset itself is CC0; follow OpenNeuro's terms, including the prohibition on participant
+re-identification.

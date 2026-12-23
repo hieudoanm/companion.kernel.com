@@ -1,0 +1,243 @@
+{
+  "task": "resteyes",
+  "include_rest": false,
+  "windows": 1218,
+  "source_events": 636,
+  "window_seconds": 10.0,
+  "window_stride": 10.0,
+  "skip": 0.0,
+  "recordings": 106,
+  "participants": 53,
+  "classes": [
+    "Closed",
+    "Open"
+  ],
+  "class_counts": {
+    "train": {
+      "Closed": 430,
+      "Open": 420
+    },
+    "validation": {
+      "Closed": 96,
+      "Open": 88
+    },
+    "test": {
+      "Closed": 93,
+      "Open": 91
+    }
+  },
+  "baselines": {
+    "majority": {
+      "validation": {
+        "accuracy": 0.5217391304347826,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.34285714285714286,
+        "n": 184
+      },
+      "test": {
+        "accuracy": 0.5054347826086957,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.33574007220216606,
+        "n": 184
+      }
+    },
+    "time_only_linear": {
+      "validation": {
+        "accuracy": 0.6847826086956522,
+        "balanced_accuracy": 0.6856060606060606,
+        "macro_f1": 0.684745362164717,
+        "n": 184
+      },
+      "test": {
+        "accuracy": 0.6739130434782609,
+        "balanced_accuracy": 0.673992673992674,
+        "macro_f1": 0.6739130434782609,
+        "n": 184
+      }
+    },
+    "time_only_tree": {
+      "validation": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "n": 184
+      },
+      "test": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "n": 184
+      }
+    },
+    "time_plus_session_device_tree": {
+      "validation": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "n": 184
+      },
+      "test": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "macro_f1": 1.0,
+        "n": 184
+      }
+    },
+    "recording_quality": {
+      "validation": {
+        "accuracy": 0.4945652173913043,
+        "balanced_accuracy": 0.4943181818181818,
+        "macro_f1": 0.4941917176554048,
+        "n": 184
+      },
+      "test": {
+        "accuracy": 0.5054347826086957,
+        "balanced_accuracy": 0.5067352002835874,
+        "macro_f1": 0.4989076761933264,
+        "n": 184
+      }
+    },
+    "missingness_mask": {
+      "validation": {
+        "accuracy": 0.4945652173913043,
+        "balanced_accuracy": 0.4943181818181818,
+        "macro_f1": 0.4941917176554048,
+        "n": 184
+      },
+      "test": {
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.500649887746662,
+        "macro_f1": 0.4985187818461903,
+        "n": 184
+      }
+    }
+  },
+  "interpretation": {
+    "time_only_linear": "Linear control for monotonic drift. It is a weak lower bound, not the primary block-order control.",
+    "time_only_tree": "Nonlinear control for fixed or alternating block order. A signal model should beat this before claiming neural decoding.",
+    "time_plus_session_device_tree": "Stronger nonlinear protocol-confound control adding visit number and headset.",
+    "recording_quality": "Control for metadata shortcuts including duration, channel count, channel share and sampling rate.",
+    "missingness_mask": "Optional control using which source-detector pairs survived quality checks."
+  },
+  "metadata_revision": "b55fbdcbffc7705f3f2b5b2c32203c41f995fe65",
+  "missingness_download": {
+    "files": 106,
+    "already_complete": 2,
+    "to_download": 104,
+    "bytes_needed": 59629524,
+    "mb_needed": 59.63,
+    "downloaded": [
+      "data/openneuro/ds009191/1.0.1/sub-049b5209/ses-3/nirs/sub-049b5209_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-049b5209/ses-4/nirs/sub-049b5209_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0a30657a/ses-3/nirs/sub-0a30657a_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0a30657a/ses-4/nirs/sub-0a30657a_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0b0cd05e/ses-3/nirs/sub-0b0cd05e_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0b0cd05e/ses-4/nirs/sub-0b0cd05e_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0be5e91b/ses-3/nirs/sub-0be5e91b_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0be5e91b/ses-4/nirs/sub-0be5e91b_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-2ad103d2/ses-3/nirs/sub-2ad103d2_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-2ad103d2/ses-4/nirs/sub-2ad103d2_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-30c75ee2/ses-3/nirs/sub-30c75ee2_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-30c75ee2/ses-4/nirs/sub-30c75ee2_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-3cd2dd45/ses-3/nirs/sub-3cd2dd45_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-3cd2dd45/ses-4/nirs/sub-3cd2dd45_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-3f8bf318/ses-3/nirs/sub-3f8bf318_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-3f8bf318/ses-4/nirs/sub-3f8bf318_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-40db0168/ses-3/nirs/sub-40db0168_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-40db0168/ses-4/nirs/sub-40db0168_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-43bbeb4a/ses-3/nirs/sub-43bbeb4a_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-43bbeb4a/ses-4/nirs/sub-43bbeb4a_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-51f2e26f/ses-3/nirs/sub-51f2e26f_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-51f2e26f/ses-4/nirs/sub-51f2e26f_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-5a00bafe/ses-3/nirs/sub-5a00bafe_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-5a00bafe/ses-4/nirs/sub-5a00bafe_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-62358ad9/ses-3/nirs/sub-62358ad9_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-62358ad9/ses-4/nirs/sub-62358ad9_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-625a0d53/ses-3/nirs/sub-625a0d53_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-625a0d53/ses-4/nirs/sub-625a0d53_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-715839f2/ses-3/nirs/sub-715839f2_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-715839f2/ses-4/nirs/sub-715839f2_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-79746937/ses-3/nirs/sub-79746937_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-79746937/ses-4/nirs/sub-79746937_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-84ec421c/ses-3/nirs/sub-84ec421c_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-84ec421c/ses-4/nirs/sub-84ec421c_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-8b2f6dcf/ses-3/nirs/sub-8b2f6dcf_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-8b2f6dcf/ses-4/nirs/sub-8b2f6dcf_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-90e1fcc2/ses-3/nirs/sub-90e1fcc2_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-90e1fcc2/ses-4/nirs/sub-90e1fcc2_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-93a1dad3/ses-3/nirs/sub-93a1dad3_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-93a1dad3/ses-4/nirs/sub-93a1dad3_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-93c86d5c/ses-3/nirs/sub-93c86d5c_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-93c86d5c/ses-4/nirs/sub-93c86d5c_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-948d6d86/ses-3/nirs/sub-948d6d86_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-948d6d86/ses-4/nirs/sub-948d6d86_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-958d1523/ses-3/nirs/sub-958d1523_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-958d1523/ses-4/nirs/sub-958d1523_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-9d4b062a/ses-3/nirs/sub-9d4b062a_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-9d4b062a/ses-4/nirs/sub-9d4b062a_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-9e261f91/ses-3/nirs/sub-9e261f91_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-9e261f91/ses-4/nirs/sub-9e261f91_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-a5a6b64a/ses-3/nirs/sub-a5a6b64a_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-a5a6b64a/ses-4/nirs/sub-a5a6b64a_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-af45a8a8/ses-3/nirs/sub-af45a8a8_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-af45a8a8/ses-4/nirs/sub-af45a8a8_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-c566ec6a/ses-3/nirs/sub-c566ec6a_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-c566ec6a/ses-4/nirs/sub-c566ec6a_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-c6c41dca/ses-3/nirs/sub-c6c41dca_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-c6c41dca/ses-4/nirs/sub-c6c41dca_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-d7706657/ses-3/nirs/sub-d7706657_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-d7706657/ses-4/nirs/sub-d7706657_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-db445d45/ses-3/nirs/sub-db445d45_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-db445d45/ses-4/nirs/sub-db445d45_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e4849971/ses-3/nirs/sub-e4849971_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e4849971/ses-4/nirs/sub-e4849971_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e6e6236c/ses-3/nirs/sub-e6e6236c_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e6e6236c/ses-4/nirs/sub-e6e6236c_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-ee75dcec/ses-3/nirs/sub-ee75dcec_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-ee75dcec/ses-4/nirs/sub-ee75dcec_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f8153d8d/ses-3/nirs/sub-f8153d8d_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f8153d8d/ses-4/nirs/sub-f8153d8d_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-ff6ad067/ses-3/nirs/sub-ff6ad067_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-ff6ad067/ses-4/nirs/sub-ff6ad067_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0b0ce980/ses-3/nirs/sub-0b0ce980_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-0b0ce980/ses-4/nirs/sub-0b0ce980_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-2ea52d7c/ses-3/nirs/sub-2ea52d7c_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-2ea52d7c/ses-4/nirs/sub-2ea52d7c_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-72bbcc70/ses-3/nirs/sub-72bbcc70_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-72bbcc70/ses-4/nirs/sub-72bbcc70_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-be6f7390/ses-3/nirs/sub-be6f7390_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-be6f7390/ses-4/nirs/sub-be6f7390_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e3410d6a/ses-3/nirs/sub-e3410d6a_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e3410d6a/ses-4/nirs/sub-e3410d6a_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-ed73480b/ses-3/nirs/sub-ed73480b_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-ed73480b/ses-4/nirs/sub-ed73480b_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f0648379/ses-3/nirs/sub-f0648379_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f0648379/ses-4/nirs/sub-f0648379_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f72c9631/ses-3/nirs/sub-f72c9631_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f72c9631/ses-4/nirs/sub-f72c9631_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-6e728f96/ses-3/nirs/sub-6e728f96_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-6e728f96/ses-4/nirs/sub-6e728f96_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-74dde842/ses-3/nirs/sub-74dde842_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-74dde842/ses-4/nirs/sub-74dde842_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-9f751344/ses-3/nirs/sub-9f751344_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-9f751344/ses-4/nirs/sub-9f751344_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-d69dd8b7/ses-3/nirs/sub-d69dd8b7_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-d69dd8b7/ses-4/nirs/sub-d69dd8b7_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-db1754b7/ses-3/nirs/sub-db1754b7_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-db1754b7/ses-4/nirs/sub-db1754b7_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e3cf28f9/ses-3/nirs/sub-e3cf28f9_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-e3cf28f9/ses-4/nirs/sub-e3cf28f9_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-eb20b221/ses-3/nirs/sub-eb20b221_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-eb20b221/ses-4/nirs/sub-eb20b221_ses-4_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f7609140/ses-3/nirs/sub-f7609140_ses-3_task-resteyes_channels.tsv",
+      "data/openneuro/ds009191/1.0.1/sub-f7609140/ses-4/nirs/sub-f7609140_ses-4_task-resteyes_channels.tsv"
+    ],
+    "dry_run": false,
+    "features": 3815
+  },
+  "caveats": [
+    "These are controls, not neural decoding results.",
+    "Use the predefined participant-wise splits; do not randomly split windows.",
+    "Channel names are namespaced by headset because names are not comparable across generations."
+  ]
+}
