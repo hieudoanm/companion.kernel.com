@@ -73,6 +73,31 @@ def _pairwise_summary(correlations: list[dict[str, float]]) -> dict[str, Any]:
     return out
 
 
+def mask_topography(topography: np.ndarray) -> np.ndarray:
+    """Binary observed/missing pattern of a topography, same shape."""
+    return np.where(np.isfinite(topography), 1.0, 0.0)
+
+
+def common_channel_mask(topographies) -> np.ndarray:
+    """Boolean mask over channels finite in every topography, shape (channels, 1, 1).
+
+    A channel counts as common only if it is finite at both wavelengths and all moments in
+    every topography, so restricted correlations never depend on dropout patterns.
+    """
+    finite = None
+    for topography in topographies:
+        channel_finite = np.isfinite(topography).all(axis=(1, 2))
+        finite = channel_finite if finite is None else (finite & channel_finite)
+    return finite[:, None, None]
+
+
+def restrict_to_channels(topography: np.ndarray, channel_mask: np.ndarray) -> np.ndarray:
+    """Copy of a topography with channels outside the mask set to NaN."""
+    out = topography.copy()
+    out[~np.broadcast_to(channel_mask, topography.shape)] = np.nan
+    return out
+
+
 def fingerprinting_report(within_pairs):
     """For each participant's second-session topography, rank first-session matches.
 
@@ -175,6 +200,73 @@ def run_reliability(
 
     fingerprint = fingerprinting_report(within_pairs)
 
+    # Control 1: fingerprinting from the binary dropout pattern alone. If this matches the
+    # signal-based accuracy, the "fingerprint" is measurement leakage, not physiology.
+    mask_pairs = {
+        participant: {
+            "sessions": [
+                {"topography": mask_topography(session["topography"])}
+                for session in pair["sessions"]
+            ]
+        }
+        for participant, pair in within_pairs.items()
+    }
+    mask_within = [
+        correlation_per_moment(pair["sessions"][0]["topography"], pair["sessions"][1]["topography"])
+        for pair in mask_pairs.values()
+    ]
+    mask_first = {
+        participant: pair["sessions"][0]["topography"] for participant, pair in mask_pairs.items()
+    }
+    mask_between = []
+    mask_participants = sorted(mask_first)
+    for i, left in enumerate(mask_participants):
+        for right in mask_participants[i + 1 :]:
+            mask_between.append(correlation_per_moment(mask_first[left], mask_first[right]))
+    mask_fingerprint = fingerprinting_report(mask_pairs)
+
+    # Control 2: recompute everything on channels that are fully observed in every recording,
+    # so correlation never reflects which channels survived quality checks.
+    all_topographies = [
+        session["topography"] for pair in within_pairs.values() for session in pair["sessions"]
+    ]
+    cmask = common_channel_mask(all_topographies)
+    n_common_channels = int(cmask.sum())
+    restricted_pairs = {
+        participant: {
+            "sessions": [
+                {"topography": restrict_to_channels(session["topography"], cmask)}
+                for session in pair["sessions"]
+            ]
+        }
+        for participant, pair in within_pairs.items()
+    }
+    restricted_within = [
+        correlation_per_moment(pair["sessions"][0]["topography"], pair["sessions"][1]["topography"])
+        for pair in restricted_pairs.values()
+    ]
+    restricted_first = {
+        participant: pair["sessions"][0]["topography"]
+        for participant, pair in restricted_pairs.items()
+    }
+    restricted_participants = sorted(restricted_first)
+    restricted_between = []
+    for i, left in enumerate(restricted_participants):
+        for right in restricted_participants[i + 1 :]:
+            restricted_between.append(
+                correlation_per_moment(restricted_first[left], restricted_first[right])
+            )
+    restricted_fingerprint = fingerprinting_report(restricted_pairs)
+    restricted_discriminability = {}
+    restricted_within_summary = _pairwise_summary(restricted_within)
+    restricted_between_summary = _pairwise_summary(restricted_between)
+    for moment in MOMENTS:
+        w = restricted_within_summary[moment]["mean"]
+        b = restricted_between_summary[moment]["mean"]
+        restricted_discriminability[moment] = {
+            "within_minus_between": w - b if np.isfinite(w) and np.isfinite(b) else float("nan")
+        }
+
     discriminability = {}
     within_summary = _pairwise_summary(within)
     between_summary = _pairwise_summary(between)
@@ -197,6 +289,31 @@ def run_reliability(
         "between_person": between_summary,
         "discriminability": discriminability,
         "fingerprinting": fingerprint,
+        "controls": {
+            "dropout_mask": {
+                "within_person": _pairwise_summary(mask_within),
+                "between_person": _pairwise_summary(mask_between),
+                "fingerprinting": mask_fingerprint,
+                "note": (
+                    "Fingerprinting from the binary observed/missing channel pattern alone, with "
+                    "no signal values. High accuracy here means dropout patterns are stable and "
+                    "person-specific; signal-based fingerprinting must exceed this control. "
+                    "Constant masks (no dropout at all) yield undefined correlations."
+                ),
+            },
+            "common_channels": {
+                "n_channels": n_common_channels,
+                "within_person": restricted_within_summary,
+                "between_person": restricted_between_summary,
+                "discriminability": restricted_discriminability,
+                "fingerprinting": restricted_fingerprint,
+                "note": (
+                    "Same analysis restricted to channels fully observed in every recording. "
+                    "Fingerprinting here cannot be driven by dropout patterns; if it survives, "
+                    "the topography carries stable person-specific signal."
+                ),
+            },
+        },
         "interpretation": (
             "within_person should exceed between_person if the contrast topography is a stable "
             "individual trait. identification_accuracy above chance means the topography is a "

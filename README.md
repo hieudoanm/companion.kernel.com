@@ -242,6 +242,39 @@ Preliminary interpretation, subject to scaling beyond 15 participants:
 These are early evidence that dropping `mean` and `variance` loses individually stable
 information — the motivating hypothesis of this project — not yet a conclusion.
 
+### Leakage controls on the fingerprinting result
+
+Two controls are built into the report, because a stable topography could reflect measurement
+artifacts rather than physiology:
+
+**Control 1 — dropout mask alone.** Re-running fingerprinting on the binary observed/missing
+channel pattern, with no signal values at all:
+
+- dropout-mask fingerprinting accuracy: **100%** (chance 6.7%)
+- within-person mask similarity r = 0.73, between-person r = 0.31
+
+Channel dropout is a *perfect person fingerprint*: hair, scalp coupling and headset fit are
+stable within a person across sessions and differ across people. Any person-level model (age,
+identity, even condition decoding with per-participant idiosyncrasies) can exploit this, so
+dropout patterns must be treated as a first-class leakage channel — consistent with the dataset
+authors' finding that missingness predicts age and sex.
+
+**Control 2 — fully observed channels only.** Restricting the analysis to the 282 channels (of
+1,918) observed in *every* recording, where dropout can carry no information:
+
+| Moment | within r | between r | discriminability | fingerprinting |
+|---|---:|---:|---:|---:|
+| sum | 0.197 | 0.010 | 0.187 | 20.0% |
+| mean | 0.303 | 0.205 | 0.098 | 20.0% |
+| variance | 0.280 | 0.089 | **0.191** | **33.3%** |
+
+The fingerprint survives on clean channels, so it is not only a dropout artifact — but part of
+the original accuracy was dropout-assisted (variance fell from 46.7% to 33.3%). Notably,
+discriminability *improves* on clean channels for `sum` and `variance`, meaning dropout noise was
+diluting genuine physiological stability. `variance` remains the best-performing moment on both
+criteria, strengthening the case that continuous-wave pipelines discarding it lose stable,
+person-specific signal.
+
 ## Modeling scaffold
 
 `kernel_cognitive_aging_fm.modeling.tdfnirs` contains a small transformer encoder whose tokens

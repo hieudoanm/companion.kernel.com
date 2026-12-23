@@ -71,3 +71,37 @@ def test_fingerprinting_perfect_when_topographies_match():
     report = fingerprinting_report(pairs)
     assert report["sum"]["identification_accuracy"] == 1.0
     assert report["sum"]["chance"] == 0.2
+
+
+def test_mask_topography_is_binary_presence():
+    from kernel_cognitive_aging_fm.reliability import mask_topography
+
+    topo = np.array([[[1.0, np.nan], [0.0, 2.0]]])  # (1 channel, 2 wl? shape flexible)
+    mask = mask_topography(topo)
+    assert set(np.unique(mask)) == {0.0, 1.0}
+    assert mask[0, 0, 0] == 1.0
+    assert mask[0, 0, 1] == 0.0
+
+
+def test_common_channel_mask_requires_finite_everywhere():
+    from kernel_cognitive_aging_fm.reliability import common_channel_mask
+
+    a = np.ones((4, 2, 3))
+    b = np.ones((4, 2, 3))
+    a[1] = np.nan
+    b[2, 0, 0] = np.nan  # one bad entry kills the whole channel
+    mask = common_channel_mask([a, b])
+    assert mask.shape == (4, 1, 1)
+    assert list(mask[:, 0, 0]) == [True, False, False, True]
+
+
+def test_restrict_to_channels_nans_out_excluded():
+    from kernel_cognitive_aging_fm.reliability import common_channel_mask, restrict_to_channels
+
+    a = np.ones((3, 2, 3))
+    b = np.ones((3, 2, 3))
+    b[0] = np.nan
+    mask = common_channel_mask([a, b])
+    out = restrict_to_channels(a, mask)
+    assert np.isnan(out[0]).all()
+    assert np.isfinite(out[1:]).all()

@@ -73,5 +73,137 @@
       "chance": 0.06666666666666667
     }
   },
+  "controls": {
+    "dropout_mask": {
+      "within_person": {
+        "n_pairs": 15,
+        "sum": {
+          "mean": 0.7280633191446995,
+          "std": 0.11088102401598443,
+          "n": 15
+        },
+        "mean": {
+          "mean": 0.7280633191446995,
+          "std": 0.11088102401598443,
+          "n": 15
+        },
+        "variance": {
+          "mean": 0.7280633191446995,
+          "std": 0.11088102401598443,
+          "n": 15
+        }
+      },
+      "between_person": {
+        "n_pairs": 105,
+        "sum": {
+          "mean": 0.31376820229839464,
+          "std": 0.18613341878000486,
+          "n": 105
+        },
+        "mean": {
+          "mean": 0.31376820229839464,
+          "std": 0.18613341878000486,
+          "n": 105
+        },
+        "variance": {
+          "mean": 0.31376820229839464,
+          "std": 0.18613341878000486,
+          "n": 105
+        }
+      },
+      "fingerprinting": {
+        "sum": {
+          "identification_accuracy": 1.0,
+          "evaluated": 15,
+          "participants": 15,
+          "chance": 0.06666666666666667
+        },
+        "mean": {
+          "identification_accuracy": 1.0,
+          "evaluated": 15,
+          "participants": 15,
+          "chance": 0.06666666666666667
+        },
+        "variance": {
+          "identification_accuracy": 1.0,
+          "evaluated": 15,
+          "participants": 15,
+          "chance": 0.06666666666666667
+        }
+      },
+      "note": "Fingerprinting from the binary observed/missing channel pattern alone, with no signal values. High accuracy here means dropout patterns are stable and person-specific; signal-based fingerprinting must exceed this control. Constant masks (no dropout at all) yield undefined correlations."
+    },
+    "common_channels": {
+      "n_channels": 282,
+      "within_person": {
+        "n_pairs": 15,
+        "sum": {
+          "mean": 0.19650712456397723,
+          "std": 0.2697629034770525,
+          "n": 15
+        },
+        "mean": {
+          "mean": 0.3033481883943204,
+          "std": 0.15317437974080828,
+          "n": 15
+        },
+        "variance": {
+          "mean": 0.28005064623063103,
+          "std": 0.15561517085113125,
+          "n": 15
+        }
+      },
+      "between_person": {
+        "n_pairs": 105,
+        "sum": {
+          "mean": 0.009528877967736863,
+          "std": 0.16994772256138427,
+          "n": 105
+        },
+        "mean": {
+          "mean": 0.20505155061393301,
+          "std": 0.17303208191824032,
+          "n": 105
+        },
+        "variance": {
+          "mean": 0.08885425939198768,
+          "std": 0.12162083866577063,
+          "n": 105
+        }
+      },
+      "discriminability": {
+        "sum": {
+          "within_minus_between": 0.18697824659624038
+        },
+        "mean": {
+          "within_minus_between": 0.09829663778038736
+        },
+        "variance": {
+          "within_minus_between": 0.19119638683864335
+        }
+      },
+      "fingerprinting": {
+        "sum": {
+          "identification_accuracy": 0.2,
+          "evaluated": 15,
+          "participants": 15,
+          "chance": 0.06666666666666667
+        },
+        "mean": {
+          "identification_accuracy": 0.2,
+          "evaluated": 15,
+          "participants": 15,
+          "chance": 0.06666666666666667
+        },
+        "variance": {
+          "identification_accuracy": 0.3333333333333333,
+          "evaluated": 15,
+          "participants": 15,
+          "chance": 0.06666666666666667
+        }
+      },
+      "note": "Same analysis restricted to channels fully observed in every recording. Fingerprinting here cannot be driven by dropout patterns; if it survives, the topography carries stable person-specific signal."
+    }
+  },
   "interpretation": "within_person should exceed between_person if the contrast topography is a stable individual trait. identification_accuracy above chance means the topography is a fingerprint. Compare moments: if mean/variance are noise-dominated their values will be lower than sum; if they carry brain-specific signal they can be higher."
 }
