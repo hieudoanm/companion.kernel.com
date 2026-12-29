@@ -9,7 +9,7 @@ authors = [{ name = "Hieu Doan" }]
 keywords = ["fnirs", "td-fnirs", "neuroscience", "foundation-model", "benchmark"]
 dependencies = [
     "numpy>=1.26,<3",
-    "pandas>=2.2,<3",
+    "pandas>=3.1,<4",
     "pyarrow>=14,<24",
     "requests>=2.31,<3",
     "scipy>=1.10,<2",
