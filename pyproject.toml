@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Leakage-aware benchmarking and TD-fNIRS representation learning for Kernel Cognitive Aging"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.15,<3.16"
 authors = [{ name = "Hieu Doan" }]
 keywords = ["fnirs", "td-fnirs", "neuroscience", "foundation-model", "benchmark"]
 dependencies = [
