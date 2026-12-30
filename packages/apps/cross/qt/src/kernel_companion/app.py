@@ -18,10 +18,10 @@ QML_DIR = Path(__file__).parent / "qml"
 
 
 def build_engine() -> tuple[QQmlApplicationEngine, dict[str, object]]:
-    theme = Theme()
-    session = SessionController()
-    controllers = {"theme": theme, "session": session}
     engine = QQmlApplicationEngine()
+    theme = Theme(engine)
+    session = SessionController(engine)
+    controllers = {"theme": theme, "session": session}
     engine.rootContext().setContextProperty("theme", theme)
     engine.rootContext().setContextProperty("session", session)
     engine.load(QUrl.fromLocalFile(str(QML_DIR / "Main.qml")))

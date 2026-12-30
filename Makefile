@@ -1,4 +1,4 @@
-.PHONY: dev-landing build-landing lint-landing test-landing test-qt lint-qt smoke-qt test-data lint-data test lint ci
+.PHONY: screenshots-qt dev-landing build-landing lint-landing test-landing test-qt lint-qt smoke-qt test-data lint-data test lint ci
 
 dev-landing:
 	pnpm --filter @kernel-companion/landing dev
@@ -20,6 +20,9 @@ lint-qt:
 
 smoke-qt:
 	cd packages/apps/cross/qt && QT_QPA_PLATFORM=offscreen uv run python -m kernel_companion --smoke
+
+screenshots-qt:
+	cd packages/apps/cross/qt && uv run python scripts/capture_screenshots.py
 
 test-data:
 	cd packages/data && uv run pytest

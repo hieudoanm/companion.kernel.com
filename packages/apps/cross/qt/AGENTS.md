@@ -12,6 +12,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run kernel-companion
 QT_QPA_PLATFORM=offscreen uv run python -m kernel_companion --smoke
+uv run python scripts/capture_screenshots.py
 ```
 
 ## Architecture

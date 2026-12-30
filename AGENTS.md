@@ -23,6 +23,7 @@ uv sync --group dev
 uv run pytest
 uv run ruff check .
 QT_QPA_PLATFORM=offscreen uv run python -m kernel_companion --smoke
+uv run python scripts/capture_screenshots.py
 
 cd packages/data
 uv sync --python 3.12 --group dev

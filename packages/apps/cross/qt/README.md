@@ -26,6 +26,31 @@ are separate; real hardware and synthetic development sources share the same
 - Explicit offline device workflow controls: initialize, tune, lasers on/off,
   and local SNIRF recording.
 
+
+## Screenshots
+
+The interface is validated in dark and light themes across the Live, Analysis,
+and Settings pages. These images are generated from hardware-free synthetic
+Kernel-shaped telemetry.
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Live session in dark theme](screenshots/live-dark.png)](screenshots/live-dark.png) | [![Live session in light theme](screenshots/live-light.png)](screenshots/live-light.png) |
+| [![Analysis in dark theme](screenshots/analysis-dark.png)](screenshots/analysis-dark.png) | [![Analysis in light theme](screenshots/analysis-light.png)](screenshots/analysis-light.png) |
+| [![Settings in dark theme](screenshots/settings-dark.png)](screenshots/settings-dark.png) | [![Settings in light theme](screenshots/settings-light.png)](screenshots/settings-light.png) |
+
+Compact minimum-size layouts:
+
+| Compact live session | Compact analysis |
+| --- | --- |
+| [![Compact live session in dark theme](screenshots/live-compact-dark.png)](screenshots/live-compact-dark.png) | [![Compact analysis in light theme](screenshots/analysis-compact-light.png)](screenshots/analysis-compact-light.png) |
+
+Regenerate the gallery offscreen:
+
+```bash
+uv run python scripts/capture_screenshots.py
+```
+
 ## Scientific scope
 
 This is an operator and research-software workstation, not a diagnostic

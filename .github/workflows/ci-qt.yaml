@@ -68,3 +68,16 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: uv run python -m kernel_companion --smoke
+
+      - name: Capture screenshot gallery
+        working-directory: packages/apps/cross/qt
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run python scripts/capture_screenshots.py --output-dir /tmp/kernel-companion-screenshots
+
+      - name: Upload screenshot gallery
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: kernel-companion-screenshots
+          path: /tmp/kernel-companion-screenshots/*.png
+          if-no-files-found: error

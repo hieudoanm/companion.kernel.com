@@ -26,6 +26,23 @@ The app starts with hardware-free synthetic Kernel-shaped telemetry. Live
 hardware uses the official Kernel SDK and requires the local `kortex`
 acquisition driver.
 
+
+## Desktop screenshots
+
+Synthetic-telemetry captures of the PySide6/QtQuick workstation:
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Live session in dark theme](packages/apps/cross/qt/screenshots/live-dark.png)](packages/apps/cross/qt/screenshots/live-dark.png) | [![Live session in light theme](packages/apps/cross/qt/screenshots/live-light.png)](packages/apps/cross/qt/screenshots/live-light.png) |
+| [![Analysis in dark theme](packages/apps/cross/qt/screenshots/analysis-dark.png)](packages/apps/cross/qt/screenshots/analysis-dark.png) | [![Analysis in light theme](packages/apps/cross/qt/screenshots/analysis-light.png)](packages/apps/cross/qt/screenshots/analysis-light.png) |
+| [![Settings in dark theme](packages/apps/cross/qt/screenshots/settings-dark.png)](packages/apps/cross/qt/screenshots/settings-dark.png) | [![Settings in light theme](packages/apps/cross/qt/screenshots/settings-light.png)](packages/apps/cross/qt/screenshots/settings-light.png) |
+
+Minimum-size layout checks:
+
+| Compact live session | Compact analysis |
+| --- | --- |
+| [![Compact live session in dark theme](packages/apps/cross/qt/screenshots/live-compact-dark.png)](packages/apps/cross/qt/screenshots/live-compact-dark.png) | [![Compact analysis in light theme](packages/apps/cross/qt/screenshots/analysis-compact-light.png)](packages/apps/cross/qt/screenshots/analysis-compact-light.png) |
+
 ## Landing site
 
 ```bash

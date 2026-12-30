@@ -4,6 +4,8 @@ import os
 import subprocess
 import sys
 
+from kernel_companion.app import build_engine
+
 
 def test_offscreen_smoke():
     env = dict(os.environ)
@@ -17,3 +19,12 @@ def test_offscreen_smoke():
         check=False,
     )
     assert result.returncode == 0, result.stderr + result.stdout
+    assert "Cannot read property" not in result.stderr + result.stdout
+
+
+def test_controllers_are_owned_by_engine(qapp):
+    engine, controllers = build_engine()
+    assert engine.rootObjects()
+    assert controllers["theme"].parent() is engine
+    assert controllers["session"].parent() is engine
+    engine.deleteLater()
