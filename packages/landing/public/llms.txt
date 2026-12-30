@@ -1,0 +1,12 @@
+# Kernel Companion
+
+Kernel Companion is an open, local-first desktop workstation for Kernel Flow
+TD-fNIRS moments and integrated EEG. It provides synthetic hardware-free
+development telemetry, Kernel SDK acquisition boundaries, optical and EEG
+quality monitoring, non-blocking hardware controls, and portable local exports.
+
+Scientific guardrails: TD-fNIRS moment visualizations are not validated HbO/HbR
+estimates, diagnosis, cortical source localization, or neurofeedback. The
+packages/data project provides leakage-aware cognitive-aging analysis controls.
+
+Repository: https://github.com/hieudoanm/companion.kernel.com

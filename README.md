@@ -7,6 +7,7 @@ Cognitive Aging data/benchmarking toolkit.
 ## Structure
 
 - `packages/apps/cross/qt` — PySide6 + QtQuick/QML Kernel Companion desktop app.
+- `packages/landing` — static-export Next.js landing site for GitHub Pages.
 - `packages/data` — original `kernel.cognitive.aging.fm` Python package:
   metadata ingestion, selective byte-capped dataset access, leakage controls,
   reliability analyses, and TD-fNIRS modeling scaffold.
@@ -24,6 +25,21 @@ uv run ruff check .
 The app starts with hardware-free synthetic Kernel-shaped telemetry. Live
 hardware uses the official Kernel SDK and requires the local `kortex`
 acquisition driver.
+
+## Landing site
+
+```bash
+pnpm install
+pnpm --filter @kernel-companion/landing dev
+pnpm --filter @kernel-companion/landing lint
+pnpm --filter @kernel-companion/landing typecheck
+pnpm --filter @kernel-companion/landing test
+pnpm --filter @kernel-companion/landing build
+```
+
+The production static export is configured for
+`https://hieudoanm.github.io/companion.kernel.com/` and deployed through the
+landing CI workflow.
 
 ## Data toolkit
 

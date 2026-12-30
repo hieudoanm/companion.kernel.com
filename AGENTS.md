@@ -6,11 +6,18 @@ analysis toolkit.
 ## Structure
 
 - `packages/apps/cross/qt` — PySide6 + QtQuick/QML desktop application.
+- `packages/landing` — static-export Next.js landing site deployed to GitHub Pages.
 - `packages/data` — original leakage-aware benchmarking/data package.
 
 ## Commands
 
 ```bash
+pnpm install
+pnpm --filter @kernel-companion/landing lint
+pnpm --filter @kernel-companion/landing typecheck
+pnpm --filter @kernel-companion/landing test
+pnpm --filter @kernel-companion/landing build
+
 cd packages/apps/cross/qt
 uv sync --group dev
 uv run pytest
@@ -25,6 +32,10 @@ uv run ruff check .
 
 ## Conventions
 
+- The landing site is a static export with production base path
+  `/companion.kernel.com`; do not add server-only Next.js features.
+- Landing copy must prefer accurate implementation status over aspirational
+  feature claims.
 - Keep acquisition, signal processing, visualization, and QML separate.
 - Real Kernel hardware support implements the same `read()` acquisition
   boundary as synthetic telemetry; hardware-specific behavior belongs in

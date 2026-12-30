@@ -1,4 +1,16 @@
-.PHONY: test-qt lint-qt smoke-qt test-data lint-data test lint
+.PHONY: dev-landing build-landing lint-landing test-landing test-qt lint-qt smoke-qt test-data lint-data test lint ci
+
+dev-landing:
+	pnpm --filter @kernel-companion/landing dev
+
+build-landing:
+	pnpm --filter @kernel-companion/landing build
+
+lint-landing:
+	pnpm --filter @kernel-companion/landing lint
+
+test-landing:
+	pnpm --filter @kernel-companion/landing test
 
 test-qt:
 	cd packages/apps/cross/qt && uv run pytest
@@ -15,5 +27,6 @@ test-data:
 lint-data:
 	cd packages/data && uv run ruff check .
 
-test: test-qt test-data
-lint: lint-qt lint-data
+test: test-landing test-qt test-data
+lint: lint-landing lint-qt lint-data
+ci: lint test smoke-qt build-landing
