@@ -1,0 +1,204 @@
+import QtQuick
+import QtQuick.Layouts
+import "../components"
+
+ColumnLayout {
+    spacing: 16
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 92
+        Layout.maximumHeight: 92
+        Layout.minimumHeight: 92
+        spacing: 14
+
+        MetricCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            label: "Long-channel response"
+            value: session.longResponse
+            detail: session.validChannels + " valid optical channels · higher-order moments are more brain-sensitive"
+            meterColor: theme.cyan
+        }
+        MetricCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            label: "Coupling"
+            value: session.coupling
+            detail: session.activeModules + " active modules passing quality checks"
+            meterColor: theme.success
+        }
+        MetricCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            label: "Optical coverage"
+            value: session.opticalQuality
+            detail: session.channelCount + " source-detector channels"
+            meterColor: theme.violet
+        }
+        MetricCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            label: "EEG contact"
+            value: session.eegQuality
+            detail: "Mean contact-quality fraction across populated channels"
+            meterColor: theme.warning
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 48
+        radius: 11
+        color: theme.surface
+        border.width: 1
+        border.color: theme.border
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 15
+            anchors.rightMargin: 15
+            spacing: 14
+            Text {
+                text: "Marker"
+                color: theme.textSecondary
+                font.pixelSize: 11
+                font.weight: Font.Medium
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 28
+                radius: 7
+                color: theme.surfaceAlt
+                border.width: 1
+                border.color: markerInput.activeFocus ? theme.accent : theme.line
+                TextInput {
+                    id: markerInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: theme.text
+                    font.pixelSize: 11
+                    clip: true
+                    Keys.onReturnPressed: markerButton.clicked()
+                    Keys.onEnterPressed: markerButton.clicked()
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !markerInput.text
+                        text: "Label the moment — eyes closed, task onset, artifact…"
+                        color: theme.textMuted
+                        font.pixelSize: 11
+                    }
+                }
+            }
+            ActionButton {
+                id: markerButton
+                Layout.preferredWidth: 106
+                text: "Drop marker"
+                onClicked: {
+                    var label = markerInput.text.trim()
+                    session.addMarker(label.length ? label : "manual marker")
+                    markerInput.text = ""
+                }
+            }
+            Text {
+                text: session.sampleCount + " optical samples"
+                color: theme.textMuted
+                font.pixelSize: 11
+                Layout.preferredWidth: 116
+                horizontalAlignment: Text.AlignRight
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: 16
+
+        Panel {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 2
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 10
+                RowLayout {
+                    Layout.fillWidth: true
+                    Column {
+                        Layout.fillWidth: true
+                        Text { text: "TD-fNIRS moment change"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                        Text { text: "Normalized red-wavelength ΔOD from diverse long source-detector channels"; color: theme.textMuted; font.pixelSize: 11 }
+                    }
+                    Text {
+                        text: "mean-time Δ " + session.meanTimeShift.toFixed(1) + " ps · variance Δ " + session.varianceShift.toFixed(1) + "%"
+                        color: theme.textMuted
+                        font.pixelSize: 11
+                    }
+                }
+                EegCanvas {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    series: session.opticalSeries
+                }
+                Text {
+                    text: "Higher moments and longer source-detector separations generally weight deeper tissue more strongly; these traces remain moment-domain operator cues."
+                    color: theme.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            spacing: 16
+
+            Panel {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 10
+                    Column {
+                        Layout.fillWidth: true
+                        Text { text: "Integrated EEG"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                        Text { text: "Voltage traces from populated channels"; color: theme.textMuted; font.pixelSize: 11 }
+                    }
+                    EegCanvas {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        series: session.eegSeries
+                    }
+                }
+            }
+
+            Panel {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 150
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 8
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Module coupling"; color: theme.text; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        Item { Layout.fillWidth: true }
+                        Text { text: session.activeModules + " active"; color: theme.textMuted; font.pixelSize: 11 }
+                    }
+                    ModuleGrid {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        modules: session.moduleModel
+                    }
+                }
+            }
+        }
+    }
+}

@@ -5,14 +5,17 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+venv/
+.mypy_cache/
 
 # Local data and generated outputs. These can be large and are reproducible.
-data/
-artifacts/
+/data/
+/artifacts/
 .cache/
 
 # OS/editor
 .DS_Store
+.idea/
 
 # Node / pnpm / Turborepo / Next.js
 node_modules/
@@ -35,17 +38,12 @@ target/
 *.profraw
 *.profdata
 
-# Python / uv
-venv/
-.mypy_cache/
-
 # Android / Gradle / Kotlin
 .gradle/
 .kotlin/
 .cxx/
 local.properties
 *.iml
-.idea/
 *.keystore
 *.jks
 

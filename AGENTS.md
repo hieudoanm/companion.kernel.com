@@ -1,17 +1,45 @@
-# Agent notes
+# AGENTS.md — companion.kernel.com
 
-## Verification
+Local-first Kernel Flow TD-fNIRS/EEG workstation and Kernel Cognitive Aging
+analysis toolkit.
 
-- Create/update the environment: `uv sync --python 3.12 --group dev`
-- Run tests: `uv run pytest`
-- Run lint: `uv run ruff check .`
+## Structure
 
-## Data boundaries
+- `packages/apps/cross/qt` — PySide6 + QtQuick/QML desktop application.
+- `packages/data` — original leakage-aware benchmarking/data package.
 
-- Never download the full OpenNeuro dataset on this machine; it is about 265–267 GB.
-- Metadata parquet tables are small and may be cached in `data/metadata/`.
-- Download `.snirf` files only through explicit byte-capped manifests.
-- `data/` and `artifacts/` are local, reproducible outputs and must not be committed.
+## Commands
+
+```bash
+cd packages/apps/cross/qt
+uv sync --group dev
+uv run pytest
+uv run ruff check .
+QT_QPA_PLATFORM=offscreen uv run python -m kernel_companion --smoke
+
+cd packages/data
+uv sync --python 3.12 --group dev
+uv run pytest
+uv run ruff check .
+```
+
+## Conventions
+
+- Keep acquisition, signal processing, visualization, and QML separate.
+- Real Kernel hardware support implements the same `read()` acquisition
+  boundary as synthetic telemetry; hardware-specific behavior belongs in
+  `core/stream.py` or a dedicated hardware module.
+- Potentially blocking kortex/device operations and exports must not run on the
+  GUI thread.
+- Do not describe TD-fNIRS moment heuristics as validated HbO/HbR, diagnostic
+  biomarkers, cortical source localization, or neurofeedback unless the
+  implementation actually performs and validates those operations.
+- Never download the full OpenNeuro dataset on this machine; it is about
+  265–267 GB. Metadata parquet tables are small and may be cached in
+  `packages/data/data/metadata/`. Download `.snirf` files only through explicit
+  byte-capped manifests.
+- `data/` and `artifacts/` are local, reproducible outputs and must not receive
+  new committed files.
 
 ## Git
 

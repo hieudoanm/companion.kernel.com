@@ -1,0 +1,76 @@
+# Kernel Companion Desktop
+
+A local-first PySide6/QtQuick workstation for Kernel Flow time-domain fNIRS
+(TD-fNIRS) and integrated EEG telemetry.
+
+The application is modeled on the companion-style acquisition architecture in
+`companion.emotiv.com`: acquisition, signal processing, visualization, and QML
+are separate; real hardware and synthetic development sources share the same
+`read()` boundary.
+
+## Features
+
+- **Live Kernel Flow telemetry** through the official `kernel_sdk` client and a
+  running local `kortex` acquisition driver.
+- **Hardware-free synthetic source** matching Kernel telemetry shapes for UI
+  and pipeline development.
+- TD-fNIRS moment handling: zeroth moment/photon count (sum), mean time of
+  flight, and time-of-flight variance at red and infrared wavelengths.
+- Source-detector geometry-aware channel construction when `get_flow_locs()` is
+  available, including long-separation channels that are more brain-sensitive.
+- Integrated 500 Hz-class EEG voltage and contact-quality fraction display for
+  the 32-wide Kernel EEG array (populated channels depend on hardware).
+- Per-module retained-channel/coupling quality grid.
+- Local session export: compressed telemetry NPZ, channel metadata, events,
+  and a machine-readable summary.
+- Explicit offline device workflow controls: initialize, tune, lasers on/off,
+  and local SNIRF recording.
+
+## Scientific scope
+
+This is an operator and research-software workstation, not a diagnostic
+product. The live views visualize **TD-fNIRS moments and quality**. They do not
+yet claim source localization or validated hemoglobin concentration estimation.
+Long-separation and higher-order moments are generally more brain-sensitive,
+while short-separation and lower-order moments are more scalp-sensitive; the UI
+labels them accordingly rather than overclaiming.
+
+## Run
+
+```bash
+uv sync --group dev
+uv run kernel-companion
+```
+
+The app starts in synthetic mode so the interface can be validated without a
+headset. Open **Settings → Live Kernel hardware** to connect to a running
+`kortex` service.
+
+## Hardware requirements
+
+1. Install Kernel's `kortex` acquisition driver and connect/boot the Flow or
+   Flow-compatible device.
+2. The SDK normally reads `/etc/kernel.com/kortex.json` on macOS/Linux or
+   `C:\Program Files\Kortex\kortex.json` on Windows.
+3. For the fully local workflow, use **Initialize offline**, **Tune**, and
+   **Lasers on**. Always turn lasers off when finished.
+
+## Validate
+
+```bash
+uv sync --group dev
+uv run pytest
+uv run ruff check .
+```
+
+Run the smoke app offscreen:
+
+```bash
+QT_QPA_PLATFORM=offscreen uv run python -m kernel_companion --smoke
+```
+
+## References
+
+- Kernel SDK: https://docs.kernel.com/docs/kernel-sdk-install
+- Kernel SDK API: https://assets.kernel.com/docs/sdk.html
+- Kernel Cognitive Aging dataset tooling: `../../../data`

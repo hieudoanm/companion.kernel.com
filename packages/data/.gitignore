@@ -1,0 +1,93 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Local data and generated outputs. These can be large and are reproducible.
+data/
+# Keep generated artifacts ignored while re-including the small baseline reports
+# that were already tracked in the original repository.
+artifacts/*
+!artifacts/leakage/
+!artifacts/reliability/
+artifacts/leakage/*
+artifacts/reliability/*
+!artifacts/leakage/intelligence.json
+!artifacts/leakage/nback.json
+!artifacts/leakage/resteyes.json
+!artifacts/leakage/resteyes_full.json
+!artifacts/reliability/nback-train30.json
+!artifacts/reliability/resteyes-all53.json
+!artifacts/reliability/resteyes-train15.json
+!artifacts/selection.json
+.cache/
+
+# OS/editor
+.DS_Store
+
+# Node / pnpm / Turborepo / Next.js
+node_modules/
+.turbo/
+dist/
+coverage/
+out/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Rust / Cargo
+target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Python / uv
+venv/
+.mypy_cache/
+
+# Android / Gradle / Kotlin
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+*.iml
+.idea/
+*.keystore
+*.jks
+
+# Native build outputs (.NET / Swift)
+bin/
+obj/
+.build/
+*.user
+*.suo
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Test artifacts
+test-results/
+playwright-report/
+
+# Logs
+*.log
+
+# Vercel
+.vercel
+
+# OS files
+Thumbs.db
+
+# Tracers
+.tracers/cache/
+.tracers-cache/
