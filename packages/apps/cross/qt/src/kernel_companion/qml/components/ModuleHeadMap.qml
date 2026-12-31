@@ -10,14 +10,14 @@ Item {
     function qualityColor(quality, active) {
         if (!active) return theme.surfaceAlt
         if (quality > 0.75) return theme.successSoft
-        if (quality > 0.4) return theme.violetSoft
+        if (quality > 0.4) return theme.warningSoft
         return theme.surfaceAlt
     }
 
     function qualityBorder(quality, active) {
         if (!active) return theme.line
         if (quality > 0.75) return theme.successBorder
-        if (quality > 0.4) return theme.violetBorder
+        if (quality > 0.4) return theme.warningBorder
         return theme.warning
     }
 
@@ -84,7 +84,7 @@ Item {
             color: map.qualityColor(modelData.quality, modelData.active)
             border.width: map.selectedModule === modelData.module ? 2 : 1
             border.color: map.selectedModule === modelData.module
-                ? theme.cyan
+                ? theme.accent
                 : map.qualityBorder(modelData.quality, modelData.active)
 
             Text {

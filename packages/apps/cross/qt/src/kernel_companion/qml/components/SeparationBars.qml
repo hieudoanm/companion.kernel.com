@@ -45,8 +45,8 @@ ColumnLayout {
                     radius: 4
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: theme.violet }
-                        GradientStop { position: 1; color: theme.cyan }
+                        GradientStop { position: 0; color: theme.seriesSecondary }
+                        GradientStop { position: 1; color: theme.seriesPrimary }
                     }
                 }
             }

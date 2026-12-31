@@ -7,12 +7,12 @@ Leakage-aware benchmarking and time-domain fNIRS (TD-fNIRS) representation learn
 The project is designed for machines that cannot store the full dataset. It separates four very
 different kinds of data:
 
-| Data | Approximate size | Downloaded by default? |
-|---|---:|---|
-| Hugging Face metadata tables | a few MB | yes |
-| Per-recording `channels.tsv` files | hundreds of KB each | only when requested |
-| Selected SNIRF recordings | tens of MB each | never automatically |
-| Full OpenNeuro dataset | about 265–267 GB | never |
+| Data                               |    Approximate size | Downloaded by default? |
+| ---------------------------------- | ------------------: | ---------------------- |
+| Hugging Face metadata tables       |            a few MB | yes                    |
+| Per-recording `channels.tsv` files | hundreds of KB each | only when requested    |
+| Selected SNIRF recordings          |     tens of MB each | never automatically    |
+| Full OpenNeuro dataset             |    about 265–267 GB | never                  |
 
 ## Goals
 
@@ -195,14 +195,14 @@ re-runs do not re-read the SNIRF files.
 Measured with the commands above on the frozen metadata revision `b55fbdcb` (test split,
 balanced accuracy):
 
-| Control | resteyes (Open/Closed) | nback (Control/1B/2B) | intelligence (Easy/Hard) |
-|---|---:|---:|---:|
-| majority | 0.500 | 0.333 | 0.500 |
-| time-only, linear | 0.674 | 0.331 | 0.500 |
-| time-only, decision tree | **1.000** | **0.992** | 0.548 |
-| time + session + headset, tree | 1.000 | 0.998 | 0.855 |
-| recording quality | 0.507 | 0.333 | 0.500 |
-| missing-channel mask | 0.501 | — | — |
+| Control                        | resteyes (Open/Closed) | nback (Control/1B/2B) | intelligence (Easy/Hard) |
+| ------------------------------ | ---------------------: | --------------------: | -----------------------: |
+| majority                       |                  0.500 |                 0.333 |                    0.500 |
+| time-only, linear              |                  0.674 |                 0.331 |                    0.500 |
+| time-only, decision tree       |              **1.000** |             **0.992** |                    0.548 |
+| time + session + headset, tree |                  1.000 |                 0.998 |                    0.855 |
+| recording quality              |                  0.507 |                 0.333 |                    0.500 |
+| missing-channel mask           |                  0.501 |                     — |                        — |
 
 These reproduce the shortcuts reported by the dataset authors: block timing alone is nearly a
 perfect classifier on `resteyes` and `nback`. Any neural-signal model must therefore demonstrate
@@ -237,11 +237,11 @@ people. Missingness is therefore a first-class leakage channel for any person-le
 **Control 2 — fully observed channels only.** Restricted to the 183 channels (of 1,918) observed
 in every recording, where dropout carries no information:
 
-| Moment | within r | between r | discriminability | fingerprinting |
-|---|---:|---:|---:|---:|
-| sum | 0.285 | 0.048 | 0.237 | 26.4% |
-| mean | 0.307 | 0.122 | 0.185 | 24.5% |
-| variance | 0.306 | 0.097 | 0.209 | 17.0% |
+| Moment   | within r | between r | discriminability | fingerprinting |
+| -------- | -------: | --------: | ---------------: | -------------: |
+| sum      |    0.285 |     0.048 |            0.237 |          26.4% |
+| mean     |    0.307 |     0.122 |            0.185 |          24.5% |
+| variance |    0.306 |     0.097 |            0.209 |          17.0% |
 
 The fingerprint survives, so it is not only a dropout artifact — but the uncontrolled accuracies
 (36–40%) are partly dropout-assisted.
@@ -250,11 +250,11 @@ The fingerprint survives, so it is not only a dropout artifact — but the uncon
 short-separation channels (≤15 mm, scalp/systemic-dominated) with long-separation channels
 (≥30 mm, brain-sensitive) shows a double dissociation:
 
-| Moment | short: fingerprint | long: fingerprint | short: discriminability | long: discriminability |
-|---|---:|---:|---:|---:|
-| sum | **21%** | 13% | 0.194 | 0.225 |
-| mean | 8% | **25%** | 0.104 | **0.225** |
-| variance | 17% | 17% | 0.164 | 0.171 |
+| Moment   | short: fingerprint | long: fingerprint | short: discriminability | long: discriminability |
+| -------- | -----------------: | ----------------: | ----------------------: | ---------------------: |
+| sum      |            **21%** |               13% |                   0.194 |                  0.225 |
+| mean     |                 8% |           **25%** |                   0.104 |              **0.225** |
+| variance |                17% |               17% |                   0.164 |                  0.171 |
 
 `sum` fingerprints best on scalp-dominated channels and worst on brain-sensitive ones, while
 `mean` shows the opposite pattern — collapsing on scalp-only channels (8%) and becoming the best
@@ -276,17 +276,17 @@ more relevant test bed.
 Same analysis on a working-memory task (`artifacts/reliability/nback-train30.json`, 4.3 GB).
 Fully observed channels (152):
 
-| Moment | within r | discriminability | fingerprinting (chance 3.3%) |
-|---|---:|---:|---:|
-| sum | 0.289 | 0.130 | 16.7% |
-| mean | 0.204 | 0.100 | 23.3% |
-| variance | **0.362** | 0.105 | **36.7%** |
+| Moment   |  within r | discriminability | fingerprinting (chance 3.3%) |
+| -------- | --------: | ---------------: | ---------------------------: |
+| sum      |     0.289 |            0.130 |                        16.7% |
+| mean     |     0.204 |            0.100 |                        23.3% |
+| variance | **0.362** |            0.105 |                    **36.7%** |
 
 The picture reverses relative to `resteyes`: for a cognitive task the `variance` moment is the
 strongest fingerprint by a wide margin — more than double `sum` on identical, fully observed
 channels. The dropout-mask control remains dominant (86.2%), replicating the leakage finding
 independently. A preliminary age analysis also differs from `resteyes`: within-person stability
-*increases* with age in nback (r = 0.52 for `sum`, 0.45 for `variance`, n = 30), a correlation
+_increases_ with age in nback (r = 0.52 for `sum`, 0.45 for `variance`, n = 30), a correlation
 worth testing at scale before interpreting — it may reflect age-related signal-quality or
 behavioral-strategy differences rather than neurophysiology.
 
@@ -362,8 +362,8 @@ uv run ruff check .
 
 If you use the dataset, cite the dataset and paper requested by Kernel:
 
-- Chekin et al. (2026), *Brain dynamics supporting high cognitive performance reorganize after
-  midlife*, bioRxiv. DOI: `10.64898/2026.06.02.729404`
+- Chekin et al. (2026), _Brain dynamics supporting high cognitive performance reorganize after
+  midlife_, bioRxiv. DOI: `10.64898/2026.06.02.729404`
 - OpenNeuro dataset DOI: `10.18112/openneuro.ds009191.v1.0.1`
 
 ## License

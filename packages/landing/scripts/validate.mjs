@@ -8,7 +8,7 @@ const requiredFiles = [
   'public/favicon.svg',
   'public/og.svg',
   'public/robots.txt',
-  'public/llms.txt',
+  'public/llms.txt'
 ];
 
 for (const file of requiredFiles) {
@@ -27,7 +27,7 @@ const requiredPhrases = [
   'TD-fNIRS',
   'integrated EEG',
   'not validated HbO or HbR',
-  'packages/data',
+  'packages/data'
 ];
 
 for (const phrase of requiredPhrases) {

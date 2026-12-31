@@ -35,7 +35,7 @@ ColumnLayout {
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: theme.accent }
-                        GradientStop { position: 1; color: theme.cyan }
+                        GradientStop { position: 1; color: theme.seriesSecondary }
                     }
                 }
             }

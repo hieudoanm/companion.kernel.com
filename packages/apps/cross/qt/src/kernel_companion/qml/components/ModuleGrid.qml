@@ -15,12 +15,12 @@ Flow {
             radius: 6
             color: !modelData.active ? theme.surfaceAlt
                 : modelData.quality > 0.75 ? theme.successSoft
-                : modelData.quality > 0.4 ? theme.violetSoft
+                : modelData.quality > 0.4 ? theme.warningSoft
                 : theme.surfaceAlt
             border.width: 1
             border.color: !modelData.active ? theme.line
                 : modelData.quality > 0.75 ? theme.successBorder
-                : modelData.quality > 0.4 ? theme.violetBorder
+                : modelData.quality > 0.4 ? theme.warningBorder
                 : theme.warning
 
             Text {

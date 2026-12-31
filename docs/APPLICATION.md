@@ -33,21 +33,21 @@ Kernel Companion does not currently claim:
 
 ## Architecture
 
-| Layer | Responsibility |
-| --- | --- |
-| `core/stream.py` | Hardware and synthetic acquisition boundary. SDK callbacks remain cheap; optical array conversion happens off callback threads. |
-| `core/model.py` | Modality-aware telemetry chunks and events with independent optical, EEG, retained-quality, wall-clock, active-session, and device clocks. |
-| `core/buffer.py` | Bounded circular telemetry storage for live operation. |
-| `core/metrics.py` | Transparent optical-quality, moment-response, EEG spectral, and display-series calculations. |
-| `core/quality.py` | Artifact, dropout, flat/noisy EEG channel, contact, and alert heuristics. |
-| `core/geometry.py` | Sensor-space module layout, separation classes, and geometry models. |
-| `core/export.py` | Local compressed telemetry archives, SNIRF sidecar orchestration, interoperable metadata, and human-readable reports. |
-| `core/snirf.py` | SNIRF 1.1 HDF5 writing for TD-fNIRS moment measurements, probe geometry, stim events, and EEG auxiliary channels. |
-| `core/archive.py` | Validation and reconstruction of companion export archives for static local review. |
-| `core/channel_inspector.py` | Optical channel inventory, filtering, selection detail, availability, and dual-wavelength trace construction. |
-| `controllers/session.py` | GUI-thread state, non-blocking hardware/export worker boundary, events, review state, and QML-facing models. |
-| `controllers/theme.py` | Persistent dark/light design tokens. |
-| `qml/` | Live, Analysis, Channels, Geometry, Quality, Archive, and Settings pages plus reusable visualization components. |
+| Layer                       | Responsibility                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core/stream.py`            | Hardware and synthetic acquisition boundary. SDK callbacks remain cheap; optical array conversion happens off callback threads.            |
+| `core/model.py`             | Modality-aware telemetry chunks and events with independent optical, EEG, retained-quality, wall-clock, active-session, and device clocks. |
+| `core/buffer.py`            | Bounded circular telemetry storage for live operation.                                                                                     |
+| `core/metrics.py`           | Transparent optical-quality, moment-response, EEG spectral, and display-series calculations.                                               |
+| `core/quality.py`           | Artifact, dropout, flat/noisy EEG channel, contact, and alert heuristics.                                                                  |
+| `core/geometry.py`          | Sensor-space module layout, separation classes, and geometry models.                                                                       |
+| `core/export.py`            | Local compressed telemetry archives, SNIRF sidecar orchestration, interoperable metadata, and human-readable reports.                      |
+| `core/snirf.py`             | SNIRF 1.1 HDF5 writing for TD-fNIRS moment measurements, probe geometry, stim events, and EEG auxiliary channels.                          |
+| `core/archive.py`           | Validation and reconstruction of companion export archives for static local review.                                                        |
+| `core/channel_inspector.py` | Optical channel inventory, filtering, selection detail, availability, and dual-wavelength trace construction.                              |
+| `controllers/session.py`    | GUI-thread state, non-blocking hardware/export worker boundary, events, review state, and QML-facing models.                               |
+| `controllers/theme.py`      | Persistent dark/light design tokens.                                                                                                       |
+| `qml/`                      | Live, Analysis, Channels, Geometry, Quality, Archive, and Settings pages plus reusable visualization components.                           |
 
 Scientific and signal-processing logic belongs in Python core modules, not QML.
 Potentially blocking kortex operations, file export, and archive loading must
@@ -61,7 +61,7 @@ not run on the GUI thread.
 - Live Kernel acquisition through the official `kernel_sdk` client and local
   `kortex` acquisition driver.
 - Native Kernel moment arrays converted to `time × channel × wavelength ×
-  moment` without expensive work in SDK callbacks.
+moment` without expensive work in SDK callbacks.
 - Three TD-fNIRS moments at two wavelengths:
   - zeroth moment / photon count;
   - mean time of flight;
@@ -315,14 +315,14 @@ Required behavior:
 
 ## Roadmap and completion gates
 
-| Gate | Scope | Software completion criterion | Validation gate |
-| --- | --- | --- | --- |
-| G0 — foundation | Synthetic/hardware acquisition boundary, live UI, exports, tests | Complete | Automated tests and smoke mode |
-| G1 — reviewability | Events, acquisition inventory, geometry, quality alerts | Complete | Automated tests plus screenshot review |
-| G2 — interoperability | SNIRF TD-moment export and machine/human metadata | Complete | HDF5 structure tests plus automated pysnirf reference validation |
-| G3 — local review | Companion archive loading and channel-level inspection | Complete | Synthetic archive round-trip tests and screenshot review |
-| G4 — hardware hardening | Physical Flow/kortex validation, callback latency benchmark, hardware SNIRF comparison | Requires physical hardware | Cannot be completed in this environment |
-| G5 — physiological analysis | Validated HbO/HbR conversion, artifact correction, optical tomography/source localization | Out of scope for current claims | Requires methods validation and external data |
+| Gate                        | Scope                                                                                     | Software completion criterion   | Validation gate                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------- |
+| G0 — foundation             | Synthetic/hardware acquisition boundary, live UI, exports, tests                          | Complete                        | Automated tests and smoke mode                                   |
+| G1 — reviewability          | Events, acquisition inventory, geometry, quality alerts                                   | Complete                        | Automated tests plus screenshot review                           |
+| G2 — interoperability       | SNIRF TD-moment export and machine/human metadata                                         | Complete                        | HDF5 structure tests plus automated pysnirf reference validation |
+| G3 — local review           | Companion archive loading and channel-level inspection                                    | Complete                        | Synthetic archive round-trip tests and screenshot review         |
+| G4 — hardware hardening     | Physical Flow/kortex validation, callback latency benchmark, hardware SNIRF comparison    | Requires physical hardware      | Cannot be completed in this environment                          |
+| G5 — physiological analysis | Validated HbO/HbR conversion, artifact correction, optical tomography/source localization | Out of scope for current claims | Requires methods validation and external data                    |
 
 G0, G1, G2, and G3 are implemented as local software features. G4 and G5 are
 explicit validation/research gates and must not be described as complete merely

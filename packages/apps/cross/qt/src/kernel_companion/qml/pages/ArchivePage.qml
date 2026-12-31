@@ -181,14 +181,14 @@ RowLayout {
                                     width: fileText.implicitWidth + 14
                                     height: 22
                                     radius: 11
-                                    color: theme.violetSoft
+                                    color: theme.surfaceAlt
                                     border.width: 1
-                                    border.color: theme.violetBorder
+                                    border.color: theme.border
                                     Text {
                                         id: fileText
                                         anchors.centerIn: parent
                                         text: modelData.name
-                                        color: theme.violetText
+                                        color: theme.textSecondary
                                         font.pixelSize: 9
                                     }
                                 }
@@ -223,7 +223,7 @@ RowLayout {
                     }
                     Text {
                         text: session.archiveReportText.length > 0 ? "report.md" : "not loaded"
-                        color: session.archiveReportText.length > 0 ? theme.cyan : theme.textMuted
+                        color: session.archiveReportText.length > 0 ? theme.info : theme.textMuted
                         font.pixelSize: 10
                     }
                 }

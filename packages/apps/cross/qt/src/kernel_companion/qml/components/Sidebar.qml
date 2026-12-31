@@ -24,15 +24,11 @@ Rectangle {
                 width: 29
                 height: 29
                 radius: 8
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: theme.accent }
-                    GradientStop { position: 1; color: theme.cyan }
-                }
+                color: theme.accent
                 Text {
                     anchors.centerIn: parent
                     text: "K"
-                    color: "white"
+                    color: theme.onAccent
                     font.pixelSize: 14
                     font.weight: Font.Bold
                 }
@@ -71,7 +67,7 @@ Rectangle {
                         width: 6
                         height: 6
                         radius: 3
-                        color: sidebar.currentIndex === modelData.index ? theme.cyan : theme.textMuted
+                        color: sidebar.currentIndex === modelData.index ? theme.accent : theme.textMuted
                     }
                     Text {
                         text: modelData.label

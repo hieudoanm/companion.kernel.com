@@ -20,6 +20,13 @@ pnpm --filter @kernel-companion/landing build
   TD-fNIRS moments and quality heuristics are not diagnosis, validated HbO/HbR
   conversion, cortical source localization, or neurofeedback.
 - Prefer accurate implementation status over aspirational feature claims.
+- Styling follows the shared monochrome companion design system: Tailwind CSS
+  utilities, daisyUI `kernel-dark`/`kernel-light` themes, black/white neutral
+  roles, flat surfaces (`--depth: 0`, `--noise: 0`), and rounded pill controls.
+  Blue, green, amber, and red are reserved for info, success, warning, and
+  error semantics; do not introduce decorative hues.
+- Shared components live in `src/components/`; use daisyUI theme tokens rather
+  than hard-coded component palette values.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

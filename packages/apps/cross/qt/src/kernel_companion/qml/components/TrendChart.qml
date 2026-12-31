@@ -4,7 +4,7 @@ Canvas {
     id: chart
     property var values: []
     property var markers: []
-    property color lineColor: theme.cyan
+    property color lineColor: theme.seriesPrimary
 
     onValuesChanged: requestPaint()
     onMarkersChanged: requestPaint()
@@ -34,7 +34,7 @@ Canvas {
             ctx.font = "9px sans-serif"
             for (var m = 0; m < markers.length; m++) {
                 var mx = Math.max(0, Math.min(1, markers[m].x)) * width
-                ctx.strokeStyle = theme.warning
+                ctx.strokeStyle = theme.info
                 ctx.globalAlpha = 0.62
                 ctx.lineWidth = 1
                 ctx.beginPath()
@@ -42,7 +42,7 @@ Canvas {
                 ctx.lineTo(mx, height)
                 ctx.stroke()
                 ctx.globalAlpha = 0.95
-                ctx.fillStyle = theme.warning
+                ctx.fillStyle = theme.info
                 ctx.fillText(markers[m].timeLabel, Math.min(width - 30, mx + 4), 11)
             }
             ctx.globalAlpha = 1.0

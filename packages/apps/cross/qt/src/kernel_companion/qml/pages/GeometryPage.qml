@@ -56,7 +56,7 @@ RowLayout {
                 }
                 Row {
                     spacing: 6
-                    Rectangle { width: 9; height: 9; radius: 4; color: theme.violetSoft; border.width: 1; border.color: theme.violetBorder }
+                    Rectangle { width: 9; height: 9; radius: 4; color: theme.warningSoft; border.width: 1; border.color: theme.warningBorder }
                     Text { text: "40–75%"; color: theme.textMuted; font.pixelSize: 10; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Row {
@@ -90,7 +90,7 @@ RowLayout {
                 Text { text: "Selected module"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Text {
                     text: "M" + (session.selectedModule < 10 ? "0" : "") + session.selectedModule
-                    color: theme.cyan
+                    color: theme.text
                     font.pixelSize: 28
                     font.weight: Font.DemiBold
                 }

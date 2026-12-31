@@ -1,268 +1,599 @@
 import type { FC } from 'react';
 
 const GITHUB_URL = 'https://github.com/hieudoanm/companion.kernel.com';
-const DESKTOP_URL = `${GITHUB_URL}/tree/master/packages/apps/cross/qt`;
+const QT_URL = `${GITHUB_URL}/tree/master/packages/apps/cross/qt`;
 const DATA_URL = `${GITHUB_URL}/tree/master/packages/data`;
+const DOCS_URL = `${GITHUB_URL}/tree/master/docs`;
 
-const features = [
+const capabilities = [
   {
-    code: 'M0–M2',
-    title: 'TD-fNIRS moments',
-    body: 'Geometry-aware optical channels carry zeroth, first, and second moments at two wavelengths, preserving Kernel Flow’s native measurement model instead of forcing premature hemoglobin labels.',
+    code: '01',
+    title: 'Kernel-shaped acquisition',
+    body: 'The official SDK boundary and deterministic synthetic stream expose TD-fNIRS moments, integrated EEG, retained-channel quality, and task events through the same acquisition contract.'
   },
   {
-    code: 'EEG',
-    title: 'Integrated EEG',
-    body: 'Live EEG traces, contact-quality summaries, and band-power context sit beside optical telemetry in one synchronized desktop session view.',
+    code: '02',
+    title: 'Quality-aware live sessions',
+    body: 'Coupling, retention, optical availability, EEG contact state, artifact episodes, and pause-aware session timing stay visible before any trend is interpreted.'
   },
   {
-    code: '6×N',
-    title: 'Geometry-aware modules',
-    body: 'Channels are constructed from Kernel module geometry with six detectors per module, preserved probe-space endpoint positions, and source-detector separations up to 60 mm.',
+    code: '03',
+    title: 'Sensor-space diagnostics',
+    body: 'Module geometry, source-detector positions, separation classes, channel inventories, and selected optical-channel inspection make probe behavior auditable.'
   },
   {
-    code: '4.75 Hz',
-    title: 'Whole-head sampling',
-    body: 'The acquisition model reflects Kernel Flow’s whole-head optical cadence while keeping conversion and rendering off the SDK callback thread.',
+    code: '04',
+    title: 'Portable research exports',
+    body: 'Sessions export compressed arrays, channel metadata, complete event timing, human-readable reports, and validated SNIRF 1.1 files for external review.'
   },
   {
-    code: 'QA',
-    title: 'Artifact-aware quality review',
-    body: 'Optical motion transients, temporal dropouts, intermittent channels, synchronized EEG bursts, flat/noisy/low-contact channels, and edge-triggered quality events stay visible during acquisition.',
-  },
-  {
-    code: 'SNIRF',
-    title: 'Portable local exports',
-    body: 'Compressed telemetry, channel metadata, SNIRF 1.1 TD-moment files, active-session events, and human-readable reports remain local and analysis-ready.',
-  },
-  {
-    code: 'CH',
-    title: 'Channel-level inspection',
-    body: 'Searchable source-detector inventory, availability states, geometry labels, red/infrared ΔOD inspection traces, and moment summaries expose individual optical measurements.',
-  },
-  {
-    code: 'ARC',
+    code: '05',
     title: 'Static archive review',
-    body: 'Previously exported companion archives reload locally for metadata, report, event, geometry, quality, and trend inspection without hardware or cloud services.',
+    body: 'Archived sessions can be checked for completeness and reloaded for analysis, geometry, and quality context without pretending to be live playback.'
   },
   {
-    code: 'KCA',
-    title: 'Cognitive-aging toolkit',
-    body: 'The original leakage-aware Kernel Cognitive Aging benchmark package remains in the monorepo for selective OpenNeuro access, reliability analysis, and modeling controls.',
+    code: '06',
+    title: 'Local-first trust',
+    body: 'No cloud account, telemetry, hidden synchronization, or proprietary analysis service is required. Storage remains explicit and operator-controlled.'
+  }
+] as const;
+
+const metrics = [
+  {
+    name: 'Optical moment response',
+    body: 'Kernel moments 0, 1, and 2 are visualized as wavelength-specific sensor-space trends. They are not validated HbO or HbR measurements.'
   },
+  {
+    name: 'Coupling and retention',
+    body: 'Module-level coupling, retained channels, valid links, availability, and intermittent states expose acquisition weakness before interpretation.'
+  },
+  {
+    name: 'EEG spectral context',
+    body: 'Relative delta, theta, alpha, beta, and gamma power remain transparent spectral descriptors rather than cognitive or clinical scores.'
+  },
+  {
+    name: 'Artifact burden',
+    body: 'Synchronized optical transients, EEG derivative outliers, flat channels, and noisy channels produce explicit alerts and quality events.'
+  }
 ] as const;
 
-const workflow = [
-  ['Connect', 'Attach to the local kortex acquisition driver through the official Kernel SDK.'],
-  ['Initialize', 'Prepare offline recording, tune detectors, and control lasers through non-blocking hardware operations.'],
-  ['Monitor', 'Inspect coupling, moment-response quality, artifact alerts, EEG contact, channel-level detail, events, geometry, and trends while recording.'],
-  ['Export', 'Write companion archives with SNIRF sidecars and human-readable reports, then reload them for static local review.'],
+const pipeline = [
+  {
+    step: 'Acquire',
+    title: 'Moments, EEG, quality, events',
+    body: 'Kernel hardware or deterministic synthetic telemetry enters through one non-blocking stream boundary while modality clocks remain separate.'
+  },
+  {
+    step: 'Gate',
+    title: 'Integrity before inference',
+    body: 'Retention, coupling, availability, flat/noisy EEG, artifact bursts, and intermittent optical channels decide how much confidence a view deserves.'
+  },
+  {
+    step: 'Inspect',
+    title: 'Channels and geometry',
+    body: 'Source-detector positions, separation histograms, module state, and per-channel ΔOD traces keep the sensor-space evidence visible.'
+  },
+  {
+    step: 'Export',
+    title: 'SNIRF, archives, reports',
+    body: 'Compressed arrays, metadata, event timing, SNIRF 1.1, and human-readable reports preserve provenance for external analysis.'
+  }
 ] as const;
 
-const guardrails = [
-  'Moment visualizations are not validated HbO or HbR concentration estimates.',
-  'Optical quality and artifact heuristics are acquisition diagnostics, not biomarkers, diagnoses, or signal correction.',
-  'Sensor-space topographies are not cortical source localization.',
-  'Cognitive-aging claims require leakage controls, reliability analysis, and external validation.',
+const architecture = [
+  [
+    'Acquisition boundary',
+    'Synthetic telemetry and the public Kernel SDK implement the same read() contract; expensive hardware operations stay behind worker boundaries.'
+  ],
+  [
+    'Python scientific core',
+    'Metrics, quality detection, geometry, channel inspection, export, SNIRF, and archive validation remain outside QML rendering code.'
+  ],
+  [
+    'Qt workstation shell',
+    'PySide6/QtQuick exposes Live, Analysis, Channels, Geometry, Quality, Archive, and Settings pages with shared dark/light design tokens.'
+  ],
+  [
+    'Research data toolkit',
+    'packages/data preserves the original leakage-aware cognitive-aging benchmarking package independently from live acquisition.'
+  ]
 ] as const;
 
 const roadmap = [
   {
     phase: 'Now',
-    title: 'Desktop foundation',
-    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality/artifact diagnostics, channel inspection, archive review, session metadata, SNIRF/report exports, tests, and screenshot validation.',
+    title: 'Open workstation foundation',
+    body: 'Seven-page Qt workstation, synthetic and SDK acquisition, event timing, quality diagnostics, sensor geometry, channel inspection, SNIRF/archive export, static landing, tests, and demo screenshots.'
   },
   {
     phase: 'Next',
-    title: 'Hardware hardening',
-    body: 'Validate against a physical Kernel Flow headset, document kortex failure modes, and benchmark callback-to-display latency.',
+    title: 'Hardware validation',
+    body: 'Measure callback-to-display latency, long-session stability, disconnect behavior, laser transitions, kortex handoff, and imperfect real-world exports against physical Kernel Flow hardware.'
   },
   {
-    phase: 'Later',
-    title: 'Reproducible analysis',
-    body: 'Connect exported sessions to the cognitive-aging data package with transparent preprocessing, leakage controls, and reproducible reports.',
-  },
+    phase: 'Gated',
+    title: 'Stronger physiology claims',
+    body: 'Validated HbO/HbR conversion, artifact correction, anatomical registration, source localization, neurofeedback, and biomarkers remain future research milestones — not current product claims.'
+  }
 ] as const;
 
-const ModuleVisual: FC = () => (
-  <div className="device-visual" aria-label="Stylized Kernel Flow telemetry visualization">
-    <div className="device-toolbar">
-      <span />
-      <span />
-      <span />
-      <strong>live session</strong>
+const screenshotBase = `${GITHUB_URL}/blob/master/packages/apps/cross/qt/screenshots`;
+
+const demoShots = [
+  ['Live acquisition', 'dark/live.png'],
+  ['Analysis timeline', 'dark/analysis-events.png'],
+  ['Channel inspection', 'dark/channels.png'],
+  ['Probe geometry', 'dark/geometry.png'],
+  ['Artifact quality gate', 'dark/quality-artifact.png'],
+  ['Archive review', 'dark/archive-review.png'],
+  ['Compact layout', 'dark/live-compact.png'],
+  ['Light theme', 'light/analysis.png']
+] as const;
+
+const AcquisitionVisual: FC = () => (
+  <div
+    className="device-visual min-w-0"
+    aria-label="Stylized Kernel Flow acquisition visualization"
+  >
+    <div className="relative flex items-center gap-[7px] border-b border-white/10 px-[2px] pb-3.5 text-xs tracking-[0.08em] text-white/40 uppercase">
+      <span className="h-[9px] w-[9px] rounded-full bg-white/35" />
+      <span className="h-[9px] w-[9px] rounded-full bg-white/20" />
+      <span className="h-[9px] w-[9px] rounded-full bg-white/20" />
+      <strong className="ml-auto font-bold">live optical + EEG</strong>
     </div>
-    <div className="module-panel">
-      {Array.from({ length: 40 }, (_, index) => (
-        <i key={index} className={index % 7 === 0 ? 'warn' : index % 11 === 0 ? 'idle' : ''} />
+    <div
+      className="module-panel relative mx-auto my-5 grid grid-cols-8 gap-2.5 rounded-3xl border border-white/10 bg-black/20 p-4"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 24 }, (_, index) => (
+        <i
+          key={index}
+          className={index % 9 === 0 ? 'warn' : index % 13 === 0 ? 'idle' : ''}
+        />
       ))}
     </div>
-    <div className="trace-stack">
-      {[0, 1, 2].map((row) => (
-        <div className="trace-row" key={row}>
-          <span>{['moment 0', 'moment 1', 'EEG'][row]}</span>
-          <svg viewBox="0 0 320 48" role="img" aria-hidden="true">
-            <path
-              d={
-                row === 0
-                  ? 'M0 28 C24 8 44 44 68 26 S112 10 136 30 S180 44 204 24 S248 8 272 28 S304 40 320 22'
-                  : row === 1
-                    ? 'M0 30 C28 34 42 12 70 20 S112 42 142 30 S186 8 214 24 S260 44 288 18 L320 28'
-                    : 'M0 24 L18 18 L34 32 L52 12 L70 38 L88 20 L108 28 L128 14 L150 34 L174 22 L198 26 L220 10 L244 36 L270 18 L292 30 L320 24'
-              }
-            />
+    <div className="relative grid gap-2.5">
+      {[
+        [
+          '760 nm · moment 0',
+          'M0 34 C30 12 48 42 78 24 S128 8 158 30 S210 48 240 25 S296 10 320 28',
+          'quality gated'
+        ],
+        [
+          '850 nm · moment 0',
+          'M0 29 C28 35 45 13 73 20 S125 41 157 29 S202 8 236 24 S282 40 320 20',
+          'sensor space'
+        ],
+        [
+          'integrated EEG',
+          'M0 25 L20 19 L38 33 L57 14 L76 38 L96 21 L118 28 L140 15 L163 35 L188 23 L214 27 L238 11 L263 37 L289 18 L320 25',
+          'spectral context'
+        ]
+      ].map(([label, path, value]) => (
+        <div
+          className="trace-row grid items-center gap-2 rounded-2xl border border-white/10 bg-black/20 px-3 py-2 sm:grid-cols-[118px_minmax(0,1fr)] sm:gap-3"
+          key={label}
+        >
+          <span className="text-[0.72rem] font-bold tracking-[0.07em] text-white/40 uppercase">
+            {label} · {value}
+          </span>
+          <svg
+            viewBox="0 0 320 48"
+            role="img"
+            aria-hidden="true"
+            className="h-[42px] w-full min-w-0"
+          >
+            <path d={path} />
           </svg>
         </div>
       ))}
     </div>
-    <div className="visual-metrics">
-      <span><b>92%</b> optical quality</span>
-      <span><b>31</b> active modules</span>
-      <span><b>500 Hz</b> EEG class</span>
+    <div className="relative mt-3.5 grid grid-cols-3 gap-2.5">
+      <span className="rounded-xl bg-white/5 p-2.5 text-xs text-white/50">
+        <b className="block text-sm text-white/85">3</b> moments
+      </span>
+      <span className="rounded-xl bg-white/5 p-2.5 text-xs text-white/50">
+        <b className="block text-sm text-white/85">2</b> wavelengths
+      </span>
+      <span className="rounded-xl bg-white/5 p-2.5 text-xs text-white/50">
+        <b className="block text-sm text-white/85">local</b> export
+      </span>
     </div>
   </div>
 );
 
 const HomePage: FC = () => (
   <main>
-    <section className="hero">
-      <div className="container hero-grid">
-        <div className="hero-copy">
-          <p className="eyebrow">Open · local-first · Kernel Flow compatible</p>
-          <h1>A desktop workstation for TD-fNIRS and EEG, without the data silo.</h1>
-          <p className="hero-lede">
-            Kernel Companion monitors Kernel Flow optical moments and integrated EEG,
-            keeps acquisition quality visible, and exports portable local sessions for
-            reproducible analysis.
+    <section className="relative overflow-hidden pt-24 pb-20">
+      <div className="mx-auto grid w-[min(1120px,calc(100%-40px))] grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(380px,1.08fr)]">
+        <div className="min-w-0 max-lg:mb-10">
+          <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+            Open · local-first · quality-aware
           </p>
-          <div className="hero-actions">
-            <a className="button primary" href={DESKTOP_URL} target="_blank" rel="noreferrer">
-              Explore the desktop app
+          <h1 className="mb-6 max-w-3xl text-[clamp(3.1rem,7vw,6.4rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            A transparent workstation for Kernel Flow.
+          </h1>
+          <p className="text-base-content/65 max-w-2xl text-lg">
+            Kernel Companion is an independent open-source desktop application
+            for Kernel Flow TD-fNIRS moments, integrated EEG, quality
+            monitoring, sensor-space geometry, portable exports, and static
+            archive review.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              className="btn btn-primary rounded-full px-5 font-bold"
+              href="#platform"
+            >
+              Explore the platform
             </a>
-            <a className="button secondary" href={GITHUB_URL} target="_blank" rel="noreferrer">
+            <a
+              className="btn btn-neutral rounded-full px-5 font-bold"
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
               View source
             </a>
           </div>
-          <dl className="hero-stats" aria-label="Project statistics">
-            <div><dt>2</dt><dd>wavelengths</dd></div>
-            <div><dt>3</dt><dd>moments</dd></div>
-            <div><dt>0</dt><dd>cloud accounts</dd></div>
+          <dl
+            className="border-base-content/10 mt-10 grid max-w-md grid-cols-3 gap-4 border-t pt-5"
+            aria-label="Project statistics"
+          >
+            <div>
+              <dt className="text-2xl font-extrabold tracking-tight">3×2</dt>
+              <dd className="text-base-content/45 m-0 text-sm">
+                moments × wavelengths
+              </dd>
+            </div>
+            <div>
+              <dt className="text-2xl font-extrabold tracking-tight">7</dt>
+              <dd className="text-base-content/45 m-0 text-sm">
+                desktop pages
+              </dd>
+            </div>
+            <div>
+              <dt className="text-2xl font-extrabold tracking-tight">0</dt>
+              <dd className="text-base-content/45 m-0 text-sm">
+                cloud accounts
+              </dd>
+            </div>
           </dl>
         </div>
-        <ModuleVisual />
+        <AcquisitionVisual />
       </div>
     </section>
 
-    <section id="platform" className="section">
-      <div className="container">
-        <p className="eyebrow">Platform</p>
-        <div className="section-heading">
-          <h2>Built around Kernel Flow’s actual signal model.</h2>
-          <p>
-            The application does not flatten time-domain fNIRS into opaque scores. It keeps the
-            measurement structure visible while making acquisition state understandable.
+    <section className="border-warning/25 bg-warning/10 border-y py-4 text-sm">
+      <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+        <strong>Independent project.</strong> Kernel Companion is not affiliated
+        with or endorsed by Kernel. It does not copy proprietary Kernel
+        analysis, and its optical and EEG heuristics are not medical,
+        diagnostic, source-localized, neurofeedback, or vendor-validated
+        measurements.
+      </div>
+    </section>
+
+    <section id="platform" className="py-24">
+      <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+        <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+          Platform
+        </p>
+        <div className="mb-12 max-w-3xl">
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            Acquisition control, quality evidence, and open exports share one
+            workstation.
+          </h2>
+          <p className="text-base-content/65">
+            The application is designed for inspection first: Kernel-shaped
+            streams, transparent Python computation, explicit hardware actions,
+            and a Qt interface that keeps uncertainty visible.
           </p>
         </div>
-        <div className="card-grid">
-          {features.map((feature) => (
-            <article className="feature-card" key={feature.title}>
-              <span>{feature.code}</span>
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {capabilities.map((capability) => (
+            <article
+              key={capability.code}
+              className="border-base-content/10 from-base-content/8 to-base-content/3 rounded-3xl border bg-gradient-to-b p-6"
+            >
+              <span className="bg-primary/15 text-primary mb-4 inline-flex rounded-full px-2.5 py-1 text-xs font-bold tracking-widest">
+                {capability.code}
+              </span>
+              <h3 className="mb-2 text-xl font-bold">{capability.title}</h3>
+              <p className="text-base-content/60 text-sm">{capability.body}</p>
             </article>
           ))}
         </div>
       </div>
     </section>
 
-    <section id="workflow" className="section section-alt">
-      <div className="container split">
+    <section id="metrics" className="bg-base-200/60 py-24">
+      <div className="mx-auto grid w-[min(1120px,calc(100%-40px))] gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(340px,1.05fr)]">
         <div>
-          <p className="eyebrow">Workflow</p>
-          <h2>From kortex connection to portable session archive.</h2>
-          <div className="steps">
-            {workflow.map(([title, body], index) => (
-              <article key={title}>
-                <b>{String(index + 1).padStart(2, '0')}</b>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </div>
+          <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+            Evidence
+          </p>
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            Signal summaries with the calculation and quality context left
+            visible.
+          </h2>
+          <p className="text-base-content/65 max-w-2xl">
+            Kernel Companion does not convert display trends into unsupported
+            physiology. Optical moments, EEG spectra, geometry, and artifact
+            state remain separate so reviewers can inspect what is actually
+            measured.
+          </p>
+          <div className="mt-8 grid gap-5">
+            {metrics.map((metric) => (
+              <article
+                key={metric.name}
+                className="border-base-content/10 bg-base-content/4 rounded-2xl border p-4"
+              >
+                <h3 className="mb-1 font-bold">{metric.name}</h3>
+                <p className="text-base-content/60 text-sm">{metric.body}</p>
               </article>
             ))}
           </div>
         </div>
-        <div className="terminal-card" aria-label="Desktop application commands">
-          <div className="terminal-title">kernel companion</div>
-          <pre><code>{`cd packages/apps/cross/qt
-uv sync --group dev
-uv run kernel-companion
-
-# validation
-uv run pytest
-uv run ruff check .
-QT_QPA_PLATFORM=offscreen \\
-  uv run python -m kernel_companion --smoke`}</code></pre>
-        </div>
-      </div>
-    </section>
-
-    <section id="science" className="section">
-      <div className="container split science-split">
-        <div>
-          <p className="eyebrow">Scientific guardrails</p>
-          <h2>Useful acquisition diagnostics, carefully bounded claims.</h2>
-          <p className="section-copy">
-            Kernel Companion is research software. It exposes what is measured, how quality
-            heuristics are computed, and where interpretation must stop.
+        <aside className="border-base-content/10 from-base-content/8 to-base-content/3 rounded-3xl border bg-gradient-to-b p-7">
+          <span className="bg-error/15 text-error mb-4 inline-flex rounded-full px-3 py-1 text-xs font-bold tracking-widest uppercase">
+            quality gate
+          </span>
+          <h3 className="mb-3 text-2xl font-bold">
+            A warning is better than confident artifact.
+          </h3>
+          <p className="text-base-content/65">
+            Hair, coupling, motion, disconnected sensors, clipping, electrical
+            interference, and incomplete streams can invalidate optical or EEG
+            interpretation. The workstation exposes those states before a trend
+            is read.
           </p>
-          <ul className="guardrail-list">
-            {guardrails.map((item) => <li key={item}>{item}</li>)}
+          <ul className="text-base-content/70 mt-4 list-disc pl-5 text-sm">
+            <li>optical retention and availability checks</li>
+            <li>intermittent channel and motion-transient detection</li>
+            <li>EEG flat, noisy, and low-contact diagnostics</li>
+            <li>edge-triggered artifact events in the session timeline</li>
           </ul>
-        </div>
-        <article className="data-card">
-          <span className="card-kicker">packages/data</span>
-          <h3>Leakage-aware cognitive-aging analysis</h3>
-          <p>
-            The original Kernel Cognitive Aging project remains a first-class package:
-            selective byte-capped OpenNeuro access, metadata ingestion, reliability analysis,
-            and modeling scaffolds that separate neural signal from demographic leakage.
-          </p>
-          <a href={DATA_URL} target="_blank" rel="noreferrer">Inspect the data toolkit</a>
-        </article>
+        </aside>
       </div>
     </section>
 
-    <section id="roadmap" className="section section-alt">
-      <div className="container">
-        <p className="eyebrow">Roadmap</p>
-        <div className="section-heading">
-          <h2>Honest status, explicit next steps.</h2>
-          <p>Kernel Companion is an early research prototype. The roadmap prioritizes hardware validation before stronger scientific interpretation.</p>
+    <section id="pipeline" className="py-24">
+      <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+        <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+          Pipeline
+        </p>
+        <div className="mb-12 max-w-3xl">
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            From acquisition boundary to portable evidence.
+          </h2>
+          <p className="text-base-content/65">
+            The implementation is shaped like a research tool first: small
+            contracts, deterministic test data, pure signal processing, quality
+            gates, and explicit provenance.
+          </p>
         </div>
-        <div className="roadmap-grid">
-          {roadmap.map((item) => (
-            <article key={item.phase}>
-              <span>{item.phase}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {pipeline.map((item) => (
+            <article
+              key={item.step}
+              className="border-base-content/10 from-base-content/8 to-base-content/3 rounded-3xl border bg-gradient-to-b p-5"
+            >
+              <span className="bg-primary/15 text-primary mb-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold tracking-widest uppercase">
+                {item.step}
+              </span>
+              <h3 className="mb-2 text-lg font-bold">{item.title}</h3>
+              <p className="text-base-content/60 text-sm">{item.body}</p>
             </article>
           ))}
         </div>
       </div>
     </section>
 
-    <section className="final-cta">
-      <div className="container">
-        <p className="eyebrow">Open source</p>
-        <h2>Inspect every layer. Keep every session.</h2>
-        <p>
-          Explore the monorepo, run the hardware-free synthetic mode, or connect a Kernel Flow
-          headset through kortex.
+    <section id="architecture" className="bg-base-200/60 py-24">
+      <div className="mx-auto grid w-[min(1120px,calc(100%-40px))] gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(340px,1.05fr)]">
+        <div>
+          <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+            Architecture
+          </p>
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            Scientific computation stays outside the interface.
+          </h2>
+          <p className="text-base-content/65 max-w-2xl">
+            Kernel SDK behavior, worker scheduling, optical/EEG metrics, quality
+            detection, geometry, export, SNIRF validation, and archive loading
+            are Python boundaries consumed by the Qt shell.
+          </p>
+          <div className="mt-8 grid gap-5">
+            {architecture.map(([title, body]) => (
+              <article
+                key={title}
+                className="border-base-content/10 bg-base-content/4 rounded-2xl border p-4"
+              >
+                <h3 className="mb-1 font-bold">{title}</h3>
+                <p className="text-base-content/60 text-sm">{body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div
+          className="border-base-content/10 self-start overflow-hidden rounded-3xl border bg-[#060809]"
+          aria-label="Kernel Companion commands"
+        >
+          <div className="border-b border-white/10 px-4 py-3 text-xs font-bold tracking-widest text-white/40 uppercase">
+            kernel companion
+          </div>
+          <pre className="overflow-x-auto p-5 text-sm leading-7 text-white/72">
+            <code>{`cd packages/apps/cross/qt
+uv sync --group dev
+uv run pytest
+uv run ruff check .
+QT_QPA_PLATFORM=offscreen \
+  uv run python -m kernel_companion --smoke
+uv run python scripts/capture_screenshots.py
+
+cd ../../data
+uv sync --python 3.12 --group dev
+uv run pytest`}</code>
+          </pre>
+          <a
+            className="text-primary inline-block px-5 pb-5 font-semibold hover:underline"
+            href={QT_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Inspect the desktop workstation
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section className="py-24">
+      <div className="mx-auto grid w-[min(1120px,calc(100%-40px))] gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(340px,1.05fr)]">
+        <div>
+          <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+            Scientific guardrails
+          </p>
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            Useful software signals, carefully bounded claims.
+          </h2>
+          <p className="text-base-content/65 max-w-2xl">
+            Optical moments and EEG spectra can be useful acquisition evidence,
+            but they are not diagnoses, biomarkers, cognitive scores, anatomical
+            maps, or validated hemoglobin concentrations in this application.
+          </p>
+          <a
+            className="text-primary mt-4 inline-block font-semibold hover:underline"
+            href={DOCS_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Read the architecture and research documentation
+          </a>
+        </div>
+        <ul className="m-0 grid list-none gap-4 self-center p-0">
+          <li className="border-error/25 bg-error/8 rounded-xl border p-3.5 text-sm">
+            TD-fNIRS moment trends are not validated HbO or HbR measurements.
+          </li>
+          <li className="border-error/25 bg-error/8 rounded-xl border p-3.5 text-sm">
+            No medical, diagnostic, therapeutic, cognitive-aging, or biomarker
+            claims.
+          </li>
+          <li className="border-error/25 bg-error/8 rounded-xl border p-3.5 text-sm">
+            Probe-space visualizations do not imply cortical source
+            localization.
+          </li>
+          <li className="border-error/25 bg-error/8 rounded-xl border p-3.5 text-sm">
+            Artifact detection is not artifact correction or physiological
+            validation.
+          </li>
+          <li className="border-error/25 bg-error/8 rounded-xl border p-3.5 text-sm">
+            No neurofeedback, hidden cloud synchronization, telemetry, or
+            account dependency.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="demo" className="py-24">
+      <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+        <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+          Demo evidence
         </p>
-        <a className="button primary" href={GITHUB_URL} target="_blank" rel="noreferrer">
-          Open the repository
-        </a>
+        <div className="mb-12 max-w-3xl">
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            Every application state has deterministic screenshots.
+          </h2>
+          <p className="text-base-content/65">
+            The committed gallery covers Live, Analysis, Channels, Geometry,
+            Quality, Archive, Settings, compact layouts, artifact states,
+            event-rich states, dark themes, and light themes. Regenerate it from
+            the Qt package rather than editing PNGs by hand.
+          </p>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {demoShots.map(([label, file]) => (
+            <a
+              key={file}
+              className="border-base-content/10 from-base-content/8 to-base-content/3 hover:border-primary/50 rounded-3xl border bg-gradient-to-b p-5 transition-colors"
+              href={`${screenshotBase}/${file}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="bg-primary/15 text-primary mb-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold tracking-widest uppercase">
+                PNG
+              </span>
+              <h3 className="mb-2 text-lg font-bold">{label}</h3>
+              <p className="text-base-content/60 text-sm">
+                Open generated demo screenshot
+              </p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" className="bg-base-200/60 py-24">
+      <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+        <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+          Roadmap
+        </p>
+        <div className="mb-12 max-w-3xl">
+          <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+            Honest status, explicit next steps.
+          </h2>
+          <p className="text-base-content/65">
+            The repository contains a working local workstation. Hardware
+            hardening and stronger physiological interpretation remain separate
+            validation milestones.
+          </p>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {roadmap.map((item) => (
+            <article
+              key={item.phase}
+              className="border-base-content/10 from-base-content/8 to-base-content/3 rounded-3xl border bg-gradient-to-b p-6"
+            >
+              <span className="bg-primary/15 text-primary mb-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold tracking-widest uppercase">
+                {item.phase}
+              </span>
+              <h3 className="mb-2 text-lg font-bold">{item.title}</h3>
+              <p className="text-base-content/60 text-sm">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section className="py-28 text-center">
+      <div className="mx-auto w-[min(1120px,calc(100%-40px))]">
+        <p className="text-primary mb-4 inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.12em] uppercase before:h-[7px] before:w-[7px] before:rounded-full before:bg-current before:shadow-[0_0_20px_currentColor] before:content-['']">
+          Build in public
+        </p>
+        <h2 className="mb-4 text-[clamp(2.1rem,4vw,3.7rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance">
+          Open the signal. Inspect the quality. Own the archive.
+        </h2>
+        <p className="text-base-content/65 mx-auto max-w-2xl">
+          Start with the local desktop workstation, inspect the export evidence,
+          and help shape a companion that treats trust as part of the product.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <a
+            className="btn btn-primary rounded-full px-5 font-bold"
+            href={QT_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Explore the desktop app
+          </a>
+          <a
+            className="btn btn-neutral rounded-full px-5 font-bold"
+            href={DATA_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Inspect packages/data
+          </a>
+        </div>
       </div>
     </section>
   </main>

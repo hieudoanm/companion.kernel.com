@@ -50,45 +50,47 @@ are separate; real hardware and synthetic development sources share the same
   source/detector endpoint positions when available.
 - Explicit offline device workflow controls: initialize, tune, lasers on/off,
   and local SNIRF recording.
-
+- Monochrome dark/light interface tokens: application chrome and data series are
+  black/white neutral, while blue, green, amber, and red are reserved for
+  info, success, warning, and error semantics.
 
 ## Screenshots
 
-The interface is validated in dark and light themes across all seven pages: Live, Analysis, Channels, Geometry, Quality, Archive, and Settings. The complete gallery also covers compact minimum-size layouts, event/artifact states, channel inspection, and a real synthetic acquisition → export → static archive-review round trip.
+The interface is validated in dark and light themes across all seven pages: Live, Analysis, Channels, Geometry, Quality, Archive, and Settings. Images are organized under `screenshots/dark/` and `screenshots/light/`. The complete gallery also covers compact minimum-size layouts, event/artifact states, channel inspection, and a real synthetic acquisition → export → static archive-review round trip.
 
 ### Full-size application pages
 
-| Dark theme | Light theme |
-| --- | --- |
-| [![Live session in dark theme](screenshots/live-dark.png)](screenshots/live-dark.png) | [![Live session in light theme](screenshots/live-light.png)](screenshots/live-light.png) |
-| [![Analysis in dark theme](screenshots/analysis-dark.png)](screenshots/analysis-dark.png) | [![Analysis in light theme](screenshots/analysis-light.png)](screenshots/analysis-light.png) |
-| [![Optical channel inspector in dark theme](screenshots/channels-dark.png)](screenshots/channels-dark.png) | [![Optical channel inspector in light theme](screenshots/channels-light.png)](screenshots/channels-light.png) |
-| [![Sensor-space geometry in dark theme](screenshots/geometry-dark.png)](screenshots/geometry-dark.png) | [![Sensor-space geometry in light theme](screenshots/geometry-light.png)](screenshots/geometry-light.png) |
-| [![Quality diagnostics in dark theme](screenshots/quality-dark.png)](screenshots/quality-dark.png) | [![Quality diagnostics in light theme](screenshots/quality-light.png)](screenshots/quality-light.png) |
-| [![Archive review in dark theme](screenshots/archive-dark.png)](screenshots/archive-dark.png) | [![Archive review in light theme](screenshots/archive-light.png)](screenshots/archive-light.png) |
-| [![Settings and metadata in dark theme](screenshots/settings-dark.png)](screenshots/settings-dark.png) | [![Settings and metadata in light theme](screenshots/settings-light.png)](screenshots/settings-light.png) |
+| Dark theme                                                                                                 | Light theme                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [![Live session in dark theme](screenshots/dark/live.png)](screenshots/dark/live.png)                      | [![Live session in light theme](screenshots/light/live.png)](screenshots/light/live.png)                      |
+| [![Analysis in dark theme](screenshots/dark/analysis.png)](screenshots/dark/analysis.png)                  | [![Analysis in light theme](screenshots/light/analysis.png)](screenshots/light/analysis.png)                  |
+| [![Optical channel inspector in dark theme](screenshots/dark/channels.png)](screenshots/dark/channels.png) | [![Optical channel inspector in light theme](screenshots/light/channels.png)](screenshots/light/channels.png) |
+| [![Sensor-space geometry in dark theme](screenshots/dark/geometry.png)](screenshots/dark/geometry.png)     | [![Sensor-space geometry in light theme](screenshots/light/geometry.png)](screenshots/light/geometry.png)     |
+| [![Quality diagnostics in dark theme](screenshots/dark/quality.png)](screenshots/dark/quality.png)         | [![Quality diagnostics in light theme](screenshots/light/quality.png)](screenshots/light/quality.png)         |
+| [![Archive review in dark theme](screenshots/dark/archive.png)](screenshots/dark/archive.png)              | [![Archive review in light theme](screenshots/light/archive.png)](screenshots/light/archive.png)              |
+| [![Settings and metadata in dark theme](screenshots/dark/settings.png)](screenshots/dark/settings.png)     | [![Settings and metadata in light theme](screenshots/light/settings.png)](screenshots/light/settings.png)     |
 
 ### Workflow-state captures
 
-| Dark theme | Light theme |
-| --- | --- |
-| [![Artifact quality review in dark theme](screenshots/quality-artifact-dark.png)](screenshots/quality-artifact-dark.png) | [![Artifact quality review in light theme](screenshots/quality-artifact-light.png)](screenshots/quality-artifact-light.png) |
-| [![Live event controls in dark theme](screenshots/live-events-dark.png)](screenshots/live-events-dark.png) | [![Live event controls in light theme](screenshots/live-events-light.png)](screenshots/live-events-light.png) |
-| [![Analysis event timeline in dark theme](screenshots/analysis-events-dark.png)](screenshots/analysis-events-dark.png) | [![Analysis event timeline in light theme](screenshots/analysis-events-light.png)](screenshots/analysis-events-light.png) |
-| [![Loaded archive review in dark theme](screenshots/archive-review-dark.png)](screenshots/archive-review-dark.png) | [![Loaded archive review in light theme](screenshots/archive-review-light.png)](screenshots/archive-review-light.png) |
-| [![Archived analysis trend and event review](screenshots/analysis-archive-dark.png)](screenshots/analysis-archive-dark.png) | [![Archived sensor-space geometry review](screenshots/geometry-archive-dark.png)](screenshots/geometry-archive-dark.png) |
+| Dark theme                                                                                                                  | Light theme                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [![Artifact quality review in dark theme](screenshots/dark/quality-artifact.png)](screenshots/dark/quality-artifact.png)    | [![Artifact quality review in light theme](screenshots/light/quality-artifact.png)](screenshots/light/quality-artifact.png) |
+| [![Live event controls in dark theme](screenshots/dark/live-events.png)](screenshots/dark/live-events.png)                  | [![Live event controls in light theme](screenshots/light/live-events.png)](screenshots/light/live-events.png)               |
+| [![Analysis event timeline in dark theme](screenshots/dark/analysis-events.png)](screenshots/dark/analysis-events.png)      | [![Analysis event timeline in light theme](screenshots/light/analysis-events.png)](screenshots/light/analysis-events.png)   |
+| [![Loaded archive review in dark theme](screenshots/dark/archive-review.png)](screenshots/dark/archive-review.png)          | [![Loaded archive review in light theme](screenshots/light/archive-review.png)](screenshots/light/archive-review.png)       |
+| [![Archived analysis trend and event review](screenshots/dark/analysis-archive.png)](screenshots/dark/analysis-archive.png) | [![Archived sensor-space geometry review](screenshots/dark/geometry-archive.png)](screenshots/dark/geometry-archive.png)    |
 
 ### Compact minimum-size layouts
 
-| Dark theme | Light theme |
-| --- | --- |
-| [![Compact live session in dark theme](screenshots/live-compact-dark.png)](screenshots/live-compact-dark.png) | [![Compact live session in light theme](screenshots/live-compact-light.png)](screenshots/live-compact-light.png) |
-| [![Compact analysis in dark theme](screenshots/analysis-compact-dark.png)](screenshots/analysis-compact-dark.png) | [![Compact analysis in light theme](screenshots/analysis-compact-light.png)](screenshots/analysis-compact-light.png) |
-| [![Compact optical channel inspector in dark theme](screenshots/channels-compact-dark.png)](screenshots/channels-compact-dark.png) | [![Compact optical channel inspector in light theme](screenshots/channels-compact-light.png)](screenshots/channels-compact-light.png) |
-| [![Compact sensor-space geometry in dark theme](screenshots/geometry-compact-dark.png)](screenshots/geometry-compact-dark.png) | [![Compact sensor-space geometry in light theme](screenshots/geometry-compact-light.png)](screenshots/geometry-compact-light.png) |
-| [![Compact quality diagnostics in dark theme](screenshots/quality-compact-dark.png)](screenshots/quality-compact-dark.png) | [![Compact quality diagnostics in light theme](screenshots/quality-compact-light.png)](screenshots/quality-compact-light.png) |
-| [![Compact archive review in dark theme](screenshots/archive-compact-dark.png)](screenshots/archive-compact-dark.png) | [![Compact archive review in light theme](screenshots/archive-compact-light.png)](screenshots/archive-compact-light.png) |
-| [![Compact settings and metadata in dark theme](screenshots/settings-compact-dark.png)](screenshots/settings-compact-dark.png) | [![Compact settings and metadata in light theme](screenshots/settings-compact-light.png)](screenshots/settings-compact-light.png) |
+| Dark theme                                                                                                                         | Light theme                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Compact live session in dark theme](screenshots/dark/live-compact.png)](screenshots/dark/live-compact.png)                      | [![Compact live session in light theme](screenshots/light/live-compact.png)](screenshots/light/live-compact.png)                      |
+| [![Compact analysis in dark theme](screenshots/dark/analysis-compact.png)](screenshots/dark/analysis-compact.png)                  | [![Compact analysis in light theme](screenshots/light/analysis-compact.png)](screenshots/light/analysis-compact.png)                  |
+| [![Compact optical channel inspector in dark theme](screenshots/dark/channels-compact.png)](screenshots/dark/channels-compact.png) | [![Compact optical channel inspector in light theme](screenshots/light/channels-compact.png)](screenshots/light/channels-compact.png) |
+| [![Compact sensor-space geometry in dark theme](screenshots/dark/geometry-compact.png)](screenshots/dark/geometry-compact.png)     | [![Compact sensor-space geometry in light theme](screenshots/light/geometry-compact.png)](screenshots/light/geometry-compact.png)     |
+| [![Compact quality diagnostics in dark theme](screenshots/dark/quality-compact.png)](screenshots/dark/quality-compact.png)         | [![Compact quality diagnostics in light theme](screenshots/light/quality-compact.png)](screenshots/light/quality-compact.png)         |
+| [![Compact archive review in dark theme](screenshots/dark/archive-compact.png)](screenshots/dark/archive-compact.png)              | [![Compact archive review in light theme](screenshots/light/archive-compact.png)](screenshots/light/archive-compact.png)              |
+| [![Compact settings and metadata in dark theme](screenshots/dark/settings-compact.png)](screenshots/dark/settings-compact.png)     | [![Compact settings and metadata in light theme](screenshots/light/settings-compact.png)](screenshots/light/settings-compact.png)     |
 
 Regenerate the complete 38-image gallery offscreen:
 

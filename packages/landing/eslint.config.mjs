@@ -11,6 +11,6 @@ export default defineConfig([
     'public/**',
     'out/**',
     'coverage/**',
-    'next-env.d.ts',
-  ]),
+    'next-env.d.ts'
+  ])
 ]);

@@ -1,0 +1,45 @@
+name: Bug report
+description: Report incorrect behavior in the desktop application, data toolkit, or landing site
+labels: ['bug']
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop application (acquisition / hardware)
+        - Desktop application (UI / visualization)
+        - Desktop application (export / archive)
+        - Data toolkit
+        - Landing site
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you observe?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots, or videos
+      description: Paste terminal output or attach screenshots. Screen recordings are especially useful for UI issues.
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and version, Kernel hardware/kortex state if relevant, application version or commit
+      placeholder: macOS 26, Kernel Flow + kortex, commit abc1234
+  - type: dropdown
+    id: source
+    attributes:
+      label: Data source
+      options:
+        - Synthetic telemetry
+        - Live Kernel hardware
+        - Exported archive / SNIRF
+        - Not applicable

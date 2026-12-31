@@ -7,8 +7,8 @@ ColumnLayout {
     spacing: 10
 
     function sourceColor(source) {
-        if (source === "manual") return theme.cyan
-        if (source === "kernel_task") return theme.violet
+        if (source === "manual") return theme.info
+        if (source === "kernel_task") return theme.textSecondary
         return theme.warning
     }
 

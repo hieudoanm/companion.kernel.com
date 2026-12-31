@@ -2,7 +2,7 @@
   "name": "@kernel-companion/workspace",
   "version": "0.1.0",
   "private": true,
-  "description": "Kernel Companion \u2014 local-first TD-fNIRS and EEG workstation",
+  "description": "Kernel Companion — local-first TD-fNIRS and EEG workstation",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",
@@ -13,10 +13,32 @@
     "node": ">=26.15.1"
   },
   "scripts": {
-    "dev": "pnpm --filter @kernel-companion/landing dev",
-    "build": "pnpm --filter @kernel-companion/landing build",
-    "lint": "pnpm --filter @kernel-companion/landing lint",
-    "test": "pnpm --filter @kernel-companion/landing test",
-    "typecheck": "pnpm --filter @kernel-companion/landing typecheck"
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "test:qt": "cd packages/apps/cross/qt && uv run pytest",
+    "lint:qt": "cd packages/apps/cross/qt && uv run ruff check .",
+    "format:qt": "cd packages/apps/cross/qt && uv run ruff format --check .",
+    "smoke:qt": "cd packages/apps/cross/qt && QT_QPA_PLATFORM=offscreen uv run python -m kernel_companion --smoke",
+    "test:data": "cd packages/data && uv run pytest",
+    "lint:data": "cd packages/data && uv run ruff check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm lint:qt && pnpm format:qt && pnpm test:qt && pnpm smoke:qt && pnpm lint:data && pnpm test:data",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "turbo": "2.11.18"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write"
   }
 }

@@ -122,9 +122,9 @@ RowLayout {
                         Layout.preferredWidth: modelData.value === "intermittent" ? 82 : 58
                         Layout.preferredHeight: 25
                         radius: 12
-                        color: channelsPage.stateFilter === modelData.value ? theme.violetSoft : "transparent"
+                        color: channelsPage.stateFilter === modelData.value ? theme.accentSoft : "transparent"
                         border.width: 1
-                        border.color: channelsPage.stateFilter === modelData.value ? theme.violetBorder : theme.border
+                        border.color: channelsPage.stateFilter === modelData.value ? theme.accent : theme.border
                         Text { anchors.centerIn: parent; text: modelData.label; color: theme.textSecondary; font.pixelSize: 10 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { channelsPage.stateFilter = modelData.value; channelsPage.applyFilters() } }
                     }
@@ -269,8 +269,8 @@ RowLayout {
                 Item { Layout.fillWidth: true }
                 Row {
                     spacing: 10
-                    Row { spacing: 4; Rectangle { width: 8; height: 3; color: theme.warning; anchors.verticalCenter: parent.verticalCenter } Text { text: "red"; color: theme.textMuted; font.pixelSize: 9 } }
-                    Row { spacing: 4; Rectangle { width: 8; height: 3; color: theme.cyan; anchors.verticalCenter: parent.verticalCenter } Text { text: "infrared"; color: theme.textMuted; font.pixelSize: 9 } }
+                    Row { spacing: 4; Rectangle { width: 8; height: 3; color: theme.seriesPrimary; anchors.verticalCenter: parent.verticalCenter } Text { text: "red"; color: theme.textMuted; font.pixelSize: 9 } }
+                    Row { spacing: 4; Rectangle { width: 8; height: 3; color: theme.seriesSecondary; anchors.verticalCenter: parent.verticalCenter } Text { text: "infrared"; color: theme.textMuted; font.pixelSize: 9 } }
                 }
             }
 

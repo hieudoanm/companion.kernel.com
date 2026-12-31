@@ -49,7 +49,7 @@ Canvas {
         ctx.moveTo(0, height / 2)
         ctx.lineTo(width, height / 2)
         ctx.stroke()
-        drawSeries(ctx, redValues, theme.warning)
-        drawSeries(ctx, infraredValues, theme.cyan)
+        drawSeries(ctx, redValues, theme.seriesPrimary)
+        drawSeries(ctx, infraredValues, theme.seriesSecondary)
     }
 }

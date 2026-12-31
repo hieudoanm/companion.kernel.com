@@ -18,7 +18,7 @@ ColumnLayout {
             label: "Long-channel response"
             value: session.longResponse
             detail: session.validChannels + " valid optical channels · higher-order moments are more brain-sensitive"
-            meterColor: theme.cyan
+            meterColor: theme.seriesPrimary
         }
         MetricCard {
             Layout.fillWidth: true
@@ -26,7 +26,7 @@ ColumnLayout {
             label: "Coupling"
             value: session.coupling
             detail: session.activeModules + " active modules passing quality checks"
-            meterColor: theme.success
+            meterColor: session.coupling >= 75 ? theme.success : theme.warning
         }
         MetricCard {
             Layout.fillWidth: true
@@ -34,7 +34,7 @@ ColumnLayout {
             label: "Optical coverage"
             value: session.opticalQuality
             detail: session.channelCount + " source-detector channels"
-            meterColor: theme.violet
+            meterColor: theme.seriesSecondary
         }
         MetricCard {
             Layout.fillWidth: true
@@ -42,7 +42,7 @@ ColumnLayout {
             label: "EEG contact"
             value: session.eegQuality
             detail: "Mean contact-quality fraction across populated channels"
-            meterColor: theme.warning
+            meterColor: session.eegQuality >= 75 ? theme.success : theme.warning
         }
     }
 

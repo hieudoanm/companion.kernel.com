@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose an acquisition, analysis, interoperability, or workflow improvement
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Scientific, interoperability, or usability motivation. For neuroimaging features, cite the paradigm or literature where applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should the software do? Describe validation evidence and guardrails where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

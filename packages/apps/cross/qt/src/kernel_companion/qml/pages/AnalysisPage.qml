@@ -34,7 +34,7 @@ RowLayout {
                 Layout.fillHeight: true
                 values: session.responseTrend
                 markers: session.trendMarkers
-                lineColor: theme.cyan
+                lineColor: theme.seriesPrimary
             }
 
             Rectangle {
@@ -52,14 +52,14 @@ RowLayout {
                         Layout.fillWidth: true
                         spacing: 4
                         Text { text: "Long-channel response"; color: theme.textMuted; font.pixelSize: 10 }
-                        Text { text: Math.round(session.longResponse) + "%"; color: theme.cyan; font.pixelSize: 24; font.weight: Font.DemiBold }
+                        Text { text: Math.round(session.longResponse) + "%"; color: theme.text; font.pixelSize: 24; font.weight: Font.DemiBold }
                         Text { text: "≥20 mm separations where available"; color: theme.textMuted; font.pixelSize: 10 }
                     }
                     Column {
                         Layout.fillWidth: true
                         spacing: 4
                         Text { text: "Scalp-sensitive response"; color: theme.textMuted; font.pixelSize: 10 }
-                        Text { text: Math.round(session.scalpResponse) + "%"; color: theme.warning; font.pixelSize: 24; font.weight: Font.DemiBold }
+                        Text { text: Math.round(session.scalpResponse) + "%"; color: theme.text; font.pixelSize: 24; font.weight: Font.DemiBold }
                         Text { text: "short separations / lower depth weighting"; color: theme.textMuted; font.pixelSize: 10 }
                     }
                     Column {

@@ -9,7 +9,7 @@ RowLayout {
     function severityColor(severity) {
         if (severity === "critical") return theme.error
         if (severity === "warning") return theme.warning
-        if (severity === "info") return theme.cyan
+        if (severity === "info") return theme.info
         return theme.success
     }
 
@@ -308,7 +308,7 @@ RowLayout {
                     Layout.fillWidth: true
                     Text { text: "Noisy channels"; color: theme.textSecondary; font.pixelSize: 11 }
                     Item { Layout.fillWidth: true }
-                    Text { text: session.eegNoisyChannels; color: session.eegNoisyChannels ? theme.cyan : theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                    Text { text: session.eegNoisyChannels; color: session.eegNoisyChannels ? theme.info : theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                 }
                 RowLayout {
                     Layout.fillWidth: true

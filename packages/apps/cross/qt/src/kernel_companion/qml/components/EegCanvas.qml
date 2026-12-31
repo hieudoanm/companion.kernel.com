@@ -31,7 +31,7 @@ Canvas {
             ctx.stroke()
         }
 
-        var colors = ["#4CB8FF", "#8B5CF6", "#4ADE80", "#FACC15", "#F97316", "#F87171", "#5E6AD2", "#22D3EE"]
+        var colors = [theme.seriesPrimary, theme.seriesSecondary]
         for (var ch = 0; ch < rows; ch++) {
             var values = series[ch]
             if (!values || values.length < 2)

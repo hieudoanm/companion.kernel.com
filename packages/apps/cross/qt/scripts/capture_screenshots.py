@@ -18,56 +18,56 @@ from PySide6.QtQuickControls2 import QQuickStyle
 from kernel_companion.app import build_engine
 
 CAPTURES = [
-    (0, "dark", "live-dark.png"),
-    (1, "dark", "analysis-dark.png"),
-    (2, "dark", "channels-dark.png"),
-    (3, "dark", "geometry-dark.png"),
-    (4, "dark", "quality-dark.png"),
-    (5, "dark", "archive-dark.png"),
-    (6, "dark", "settings-dark.png"),
-    (0, "light", "live-light.png"),
-    (1, "light", "analysis-light.png"),
-    (2, "light", "channels-light.png"),
-    (3, "light", "geometry-light.png"),
-    (4, "light", "quality-light.png"),
-    (5, "light", "archive-light.png"),
-    (6, "light", "settings-light.png"),
+    (0, "dark", "live.png"),
+    (1, "dark", "analysis.png"),
+    (2, "dark", "channels.png"),
+    (3, "dark", "geometry.png"),
+    (4, "dark", "quality.png"),
+    (5, "dark", "archive.png"),
+    (6, "dark", "settings.png"),
+    (0, "light", "live.png"),
+    (1, "light", "analysis.png"),
+    (2, "light", "channels.png"),
+    (3, "light", "geometry.png"),
+    (4, "light", "quality.png"),
+    (5, "light", "archive.png"),
+    (6, "light", "settings.png"),
 ]
 
 COMPACT_CAPTURES = [
-    (0, "dark", "live-compact-dark.png"),
-    (0, "light", "live-compact-light.png"),
-    (1, "dark", "analysis-compact-dark.png"),
-    (1, "light", "analysis-compact-light.png"),
-    (2, "dark", "channels-compact-dark.png"),
-    (2, "light", "channels-compact-light.png"),
-    (3, "dark", "geometry-compact-dark.png"),
-    (3, "light", "geometry-compact-light.png"),
-    (4, "dark", "quality-compact-dark.png"),
-    (4, "light", "quality-compact-light.png"),
-    (5, "dark", "archive-compact-dark.png"),
-    (5, "light", "archive-compact-light.png"),
-    (6, "dark", "settings-compact-dark.png"),
-    (6, "light", "settings-compact-light.png"),
+    (0, "dark", "live-compact.png"),
+    (0, "light", "live-compact.png"),
+    (1, "dark", "analysis-compact.png"),
+    (1, "light", "analysis-compact.png"),
+    (2, "dark", "channels-compact.png"),
+    (2, "light", "channels-compact.png"),
+    (3, "dark", "geometry-compact.png"),
+    (3, "light", "geometry-compact.png"),
+    (4, "dark", "quality-compact.png"),
+    (4, "light", "quality-compact.png"),
+    (5, "dark", "archive-compact.png"),
+    (5, "light", "archive-compact.png"),
+    (6, "dark", "settings-compact.png"),
+    (6, "light", "settings-compact.png"),
 ]
 
 QUALITY_CAPTURES = [
-    (4, "dark", "quality-artifact-dark.png"),
-    (4, "light", "quality-artifact-light.png"),
+    (4, "dark", "quality-artifact.png"),
+    (4, "light", "quality-artifact.png"),
 ]
 
 EVENT_CAPTURES = [
-    (0, "dark", "live-events-dark.png"),
-    (1, "dark", "analysis-events-dark.png"),
-    (0, "light", "live-events-light.png"),
-    (1, "light", "analysis-events-light.png"),
+    (0, "dark", "live-events.png"),
+    (1, "dark", "analysis-events.png"),
+    (0, "light", "live-events.png"),
+    (1, "light", "analysis-events.png"),
 ]
 
 ARCHIVE_REVIEW_CAPTURES = [
-    (5, "dark", "archive-review-dark.png"),
-    (5, "light", "archive-review-light.png"),
-    (1, "dark", "analysis-archive-dark.png"),
-    (3, "dark", "geometry-archive-dark.png"),
+    (5, "dark", "archive-review.png"),
+    (5, "light", "archive-review.png"),
+    (1, "dark", "analysis-archive.png"),
+    (3, "dark", "geometry-archive.png"),
 ]
 
 
@@ -99,6 +99,12 @@ def wait_until(app: QGuiApplication, predicate, timeout: float = 8.0) -> bool:
             return True
         time.sleep(0.03)
     return False
+
+
+def themed_output(output_dir: Path, mode: str, filename: str) -> Path:
+    output = output_dir / mode / filename
+    output.parent.mkdir(parents=True, exist_ok=True)
+    return output
 
 
 def capture(root: object, output: Path) -> None:
@@ -152,7 +158,7 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
             root.setProperty("currentPage", page)
             theme.setMode(mode)
             pump(app, 420)
-            output = output_dir / filename
+            output = themed_output(output_dir, mode, filename)
             capture(root, output)
             written.append(output)
 
@@ -162,7 +168,7 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
             root.setProperty("currentPage", page)
             theme.setMode(mode)
             pump(app, 420)
-            output = output_dir / filename
+            output = themed_output(output_dir, mode, filename)
             capture(root, output)
             written.append(output)
 
@@ -172,7 +178,7 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
             root.setProperty("currentPage", page)
             theme.setMode(mode)
             pump(app, 420)
-            output = output_dir / filename
+            output = themed_output(output_dir, mode, filename)
             capture(root, output)
             written.append(output)
 
@@ -182,7 +188,7 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
             root.setProperty("currentPage", page)
             theme.setMode(mode)
             pump(app, 420)
-            output = output_dir / filename
+            output = themed_output(output_dir, mode, filename)
             capture(root, output)
             written.append(output)
 
@@ -199,7 +205,7 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
                     root.setProperty("currentPage", page)
                     theme.setMode(mode)
                     pump(app, 420)
-                    output = output_dir / filename
+                    output = themed_output(output_dir, mode, filename)
                     capture(root, output)
                     written.append(output)
             session.returnToSyntheticLive()
