@@ -139,6 +139,7 @@ ApplicationWindow {
 
                 LivePage {}
                 AnalysisPage {}
+                GeometryPage {}
                 SettingsPage {}
             }
 

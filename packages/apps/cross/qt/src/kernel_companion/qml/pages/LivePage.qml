@@ -211,10 +211,19 @@ ColumnLayout {
                         Item { Layout.fillWidth: true }
                         Text { text: session.activeModules + " active"; color: theme.textMuted; font.pixelSize: 11 }
                     }
-                    ModuleGrid {
+                    ModuleHeadMap {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        modules: session.moduleModel
+                        modules: session.geometryModel
+                        selectedModule: session.selectedModule
+                        onModuleSelected: function(module) { session.selectModule(module) }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: session.selectedModuleSummary
+                        color: theme.textMuted
+                        font.pixelSize: 9
+                        elide: Text.ElideRight
                     }
                 }
             }

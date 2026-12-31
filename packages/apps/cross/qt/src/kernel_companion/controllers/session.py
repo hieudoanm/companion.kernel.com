@@ -13,11 +13,14 @@ from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 from kernel_companion.core.buffer import TelemetryBuffer
 from kernel_companion.core.export import export_session
+from kernel_companion.core.geometry import module_geometry_model, separation_histogram
 from kernel_companion.core.metrics import (
+    channel_validity,
     eeg_band_summary,
     eeg_display_series,
     eeg_quality,
@@ -40,6 +43,7 @@ class SessionController(QObject):
     hardwareChanged = Signal()
     exportChanged = Signal()
     eventsChanged = Signal()
+    geometryChanged = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -84,6 +88,11 @@ class SessionController(QObject):
         self._module_model: list[dict[str, object]] = []
         self._event_model: list[dict[str, object]] = []
         self._event_count = 0
+        self._geometry_model: list[dict[str, object]] = []
+        self._separation_model: list[dict[str, object]] = []
+        self._geometry_status = "Probe geometry not ready"
+        self._selected_module = 0
+        self._selected_module_summary = "No module selected"
         self._last_metrics_at = 0.0
 
         self._worker_bridge = WorkerBridge(self)
@@ -206,6 +215,27 @@ class SessionController(QObject):
     @Property(int, notify=eventsChanged)
     def eventCount(self) -> int:
         return self._event_count
+
+    # ----- geometry properties ------------------------------------------------
+    @Property(list, notify=geometryChanged)
+    def geometryModel(self) -> list:
+        return self._geometry_model
+
+    @Property(list, notify=geometryChanged)
+    def separationModel(self) -> list:
+        return self._separation_model
+
+    @Property(str, notify=geometryChanged)
+    def geometryStatus(self) -> str:
+        return self._geometry_status
+
+    @Property(int, notify=geometryChanged)
+    def selectedModule(self) -> int:
+        return self._selected_module
+
+    @Property(str, notify=geometryChanged)
+    def selectedModuleSummary(self) -> str:
+        return self._selected_module_summary
 
     # ----- hardware/export properties ---------------------------------------
     @Property(str, notify=hardwareChanged)
@@ -333,6 +363,7 @@ class SessionController(QObject):
             self._response_times.append(self._current_elapsed())
             self._response_trend = self._response_trend[-240:]
             self._response_times = self._response_times[-240:]
+        self._update_geometry(optical, latest_retained)
         self._trend_markers = self._markers_for_trend()
         self.metricsChanged.emit()
 
@@ -354,6 +385,38 @@ class SessionController(QObject):
                 }
             )
         return markers
+
+    def _update_geometry(self, optical: np.ndarray, latest_retained: np.ndarray | None) -> None:
+        validity = channel_validity(optical) if len(optical) else None
+        model = module_geometry_model(self.stream.channels, latest_retained, validity)
+        self._geometry_model = model
+        self._separation_model = separation_histogram(self.stream.channels)
+        positioned = sum(1 for row in model if row.get("positioned"))
+        if self._source_kind == "synthetic":
+            self._geometry_status = "synthetic probe-space layout"
+        elif positioned:
+            self._geometry_status = "SDK probe-coordinate projection"
+        else:
+            self._geometry_status = "nominal module-index layout"
+        available = {int(row["module"]) for row in model}
+        if self._selected_module not in available and available:
+            self._selected_module = min(available)
+        self._update_selected_module_summary()
+        self.geometryChanged.emit()
+
+    def _update_selected_module_summary(self) -> None:
+        row = next(
+            (item for item in self._geometry_model if int(item["module"]) == self._selected_module),
+            None,
+        )
+        if row is None:
+            self._selected_module_summary = "No module selected"
+            return
+        self._selected_module_summary = (
+            f"M{self._selected_module:02d} · {float(row['quality']) * 100.0:.0f}% retained · "
+            f"{int(row['validChannels'])}/{int(row['channels'])} valid links · "
+            f"mean {float(row['meanSeparation']):.1f} mm"
+        )
 
     # ----- worker management --------------------------------------------------
     def _start_job(self, label: str, operation) -> bool:
@@ -563,6 +626,17 @@ class SessionController(QObject):
         if stream:
             self._start_job("stop recording", stream.stop_offline_recording)
 
+    @Slot(int)
+    def selectModule(self, module: int) -> None:
+        if module == self._selected_module:
+            return
+        available = {int(row["module"]) for row in self._geometry_model}
+        if available and module not in available:
+            return
+        self._selected_module = int(module)
+        self._update_selected_module_summary()
+        self.geometryChanged.emit()
+
     @Slot(str)
     def addMarker(self, label: str) -> None:
         clean = label.strip() or "manual marker"
@@ -593,6 +667,7 @@ class SessionController(QObject):
                 "timestamp is UNIX epoch seconds; session_seconds is active acquisition time "
                 "excluding pauses; stream_timestamp preserves the device clock when present"
             ),
+            "geometry_status": self._geometry_status,
             "estimated_optical_rate_hz": self._optical_rate,
             "estimated_eeg_rate_hz": self._eeg_rate,
             "long_channels": self._long_channels,

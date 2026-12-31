@@ -20,15 +20,19 @@ from kernel_companion.app import build_engine
 CAPTURES = [
     (0, "dark", "live-dark.png"),
     (1, "dark", "analysis-dark.png"),
-    (2, "dark", "settings-dark.png"),
+    (2, "dark", "geometry-dark.png"),
+    (3, "dark", "settings-dark.png"),
     (0, "light", "live-light.png"),
     (1, "light", "analysis-light.png"),
-    (2, "light", "settings-light.png"),
+    (2, "light", "geometry-light.png"),
+    (3, "light", "settings-light.png"),
 ]
 
 COMPACT_CAPTURES = [
     (0, "dark", "live-compact-dark.png"),
     (1, "light", "analysis-compact-light.png"),
+    (2, "dark", "geometry-compact-dark.png"),
+    (2, "light", "geometry-compact-light.png"),
 ]
 
 EVENT_CAPTURES = [
@@ -98,6 +102,7 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
         pump(app, 1050)
         session.addMarker("artifact check")
         pump(app, 500)
+        session.selectModule(7)
         for page, mode, filename in CAPTURES:
             root.setProperty("currentPage", page)
             theme.setMode(mode)

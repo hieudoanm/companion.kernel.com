@@ -18,9 +18,14 @@ are separate; real hardware and synthetic development sources share the same
   flight, and time-of-flight variance at red and infrared wavelengths.
 - Source-detector geometry-aware channel construction when `get_flow_locs()` is
   available, including long-separation channels that are more brain-sensitive.
+  Endpoint probe coordinates are preserved for diagnostics and export.
 - Integrated 500 Hz-class EEG voltage and contact-quality fraction display for
   the 32-wide Kernel EEG array (populated channels depend on hardware).
-- Per-module retained-channel/coupling quality grid.
+- Sensor-space module geometry map with click-to-inspect retained quality,
+  valid channel links, and mean separation; probe projections remain
+  measurement geometry, not anatomy or source localization.
+- Source-detector separation-class review for short, transitional, and long
+  channel composition.
 - Session-scoped manual markers and Kernel task events with active-acquisition
   timestamps, quick marker controls, a review timeline, and trend overlays.
 - Acquisition-health inventory: estimated optical/EEG sampling rates, sample
@@ -28,6 +33,7 @@ are separate; real hardware and synthetic development sources share the same
 - Local session export: compressed telemetry NPZ, channel metadata, events,
   and a machine-readable summary. Events preserve UNIX observation time,
   active session time, and the original device/stream timestamp when present.
+  Channel exports include probe-space source/detector endpoint positions when available.
 - Explicit offline device workflow controls: initialize, tune, lasers on/off,
   and local SNIRF recording.
 
@@ -35,13 +41,14 @@ are separate; real hardware and synthetic development sources share the same
 ## Screenshots
 
 The interface is validated in dark and light themes across the Live, Analysis,
-and Settings pages. These images are generated from hardware-free synthetic
+Geometry, and Settings pages. These images are generated from hardware-free synthetic
 Kernel-shaped telemetry.
 
 | Dark theme | Light theme |
 | --- | --- |
 | [![Live session in dark theme](screenshots/live-dark.png)](screenshots/live-dark.png) | [![Live session in light theme](screenshots/live-light.png)](screenshots/live-light.png) |
 | [![Analysis in dark theme](screenshots/analysis-dark.png)](screenshots/analysis-dark.png) | [![Analysis in light theme](screenshots/analysis-light.png)](screenshots/analysis-light.png) |
+| [![Sensor-space geometry in dark theme](screenshots/geometry-dark.png)](screenshots/geometry-dark.png) | [![Sensor-space geometry in light theme](screenshots/geometry-light.png)](screenshots/geometry-light.png) |
 | [![Settings in dark theme](screenshots/settings-dark.png)](screenshots/settings-dark.png) | [![Settings in light theme](screenshots/settings-light.png)](screenshots/settings-light.png) |
 
 Event timeline, quick-marker, and trend-overlay captures:
@@ -56,6 +63,10 @@ Compact minimum-size layouts:
 | Compact live session | Compact analysis |
 | --- | --- |
 | [![Compact live session in dark theme](screenshots/live-compact-dark.png)](screenshots/live-compact-dark.png) | [![Compact analysis in light theme](screenshots/analysis-compact-light.png)](screenshots/analysis-compact-light.png) |
+
+| Compact geometry, dark | Compact geometry, light |
+| --- | --- |
+| [![Compact geometry in dark theme](screenshots/geometry-compact-dark.png)](screenshots/geometry-compact-dark.png) | [![Compact geometry in light theme](screenshots/geometry-compact-light.png)](screenshots/geometry-compact-light.png) |
 
 Regenerate the gallery offscreen:
 

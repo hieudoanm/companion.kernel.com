@@ -25,8 +25,9 @@ uv run ruff check .
 The app starts with hardware-free synthetic Kernel-shaped telemetry. Live
 hardware uses the official Kernel SDK and requires the local `kortex`
 acquisition driver. Session review includes quick manual markers, Kernel task
-event alignment, trend overlays, estimated sampling rates, and long/short
-optical-channel inventory.
+event alignment, trend overlays, estimated sampling rates, long/short
+optical-channel inventory, sensor-space module geometry, and separation-class
+diagnostics.
 
 
 ## Desktop screenshots
@@ -37,6 +38,7 @@ Synthetic-telemetry captures of the PySide6/QtQuick workstation:
 | --- | --- |
 | [![Live session in dark theme](packages/apps/cross/qt/screenshots/live-dark.png)](packages/apps/cross/qt/screenshots/live-dark.png) | [![Live session in light theme](packages/apps/cross/qt/screenshots/live-light.png)](packages/apps/cross/qt/screenshots/live-light.png) |
 | [![Analysis in dark theme](packages/apps/cross/qt/screenshots/analysis-dark.png)](packages/apps/cross/qt/screenshots/analysis-dark.png) | [![Analysis in light theme](packages/apps/cross/qt/screenshots/analysis-light.png)](packages/apps/cross/qt/screenshots/analysis-light.png) |
+| [![Sensor-space geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-dark.png)](packages/apps/cross/qt/screenshots/geometry-dark.png) | [![Sensor-space geometry in light theme](packages/apps/cross/qt/screenshots/geometry-light.png)](packages/apps/cross/qt/screenshots/geometry-light.png) |
 | [![Settings in dark theme](packages/apps/cross/qt/screenshots/settings-dark.png)](packages/apps/cross/qt/screenshots/settings-dark.png) | [![Settings in light theme](packages/apps/cross/qt/screenshots/settings-light.png)](packages/apps/cross/qt/screenshots/settings-light.png) |
 
 Event timeline, quick-marker, and trend-overlay captures:
@@ -51,6 +53,10 @@ Minimum-size layout checks:
 | Compact live session | Compact analysis |
 | --- | --- |
 | [![Compact live session in dark theme](packages/apps/cross/qt/screenshots/live-compact-dark.png)](packages/apps/cross/qt/screenshots/live-compact-dark.png) | [![Compact analysis in light theme](packages/apps/cross/qt/screenshots/analysis-compact-light.png)](packages/apps/cross/qt/screenshots/analysis-compact-light.png) |
+
+| Compact geometry, dark | Compact geometry, light |
+| --- | --- |
+| [![Compact geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-compact-dark.png)](packages/apps/cross/qt/screenshots/geometry-compact-dark.png) | [![Compact geometry in light theme](packages/apps/cross/qt/screenshots/geometry-compact-light.png)](packages/apps/cross/qt/screenshots/geometry-compact-light.png) |
 
 ## Landing site
 

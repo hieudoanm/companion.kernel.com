@@ -34,6 +34,12 @@ def test_export_session_writes_telemetry_and_metadata(tmp_path):
     assert events[0]["session_seconds"] == 12.5
     assert events[0]["source"] == "manual"
     assert events[0]["stream_timestamp"] is None
+    header = (out / "channels.tsv").read_text().splitlines()[0]
+    assert "source_x_mm" in header
+    assert "detector_z_mm" in header
     with np.load(out / "telemetry.npz") as data:
         assert data["moments"].shape[1] == len(stream.channels)
         assert data["eeg"].shape[1:] == (32, 2)
+        assert data["source_positions_mm"].shape == (len(stream.channels), 3)
+        assert data["detector_positions_mm"].shape == (len(stream.channels), 3)
+        assert np.isfinite(data["source_positions_mm"]).all()

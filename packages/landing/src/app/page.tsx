@@ -18,7 +18,7 @@ const features = [
   {
     code: '6×N',
     title: 'Geometry-aware modules',
-    body: 'Channels are constructed from Kernel module geometry with six detectors per module and source-detector separations up to 60 mm.',
+    body: 'Channels are constructed from Kernel module geometry with six detectors per module, preserved probe-space endpoint positions, and source-detector separations up to 60 mm.',
   },
   {
     code: '4.75 Hz',
@@ -55,7 +55,7 @@ const roadmap = [
   {
     phase: 'Now',
     title: 'Desktop foundation',
-    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality metrics, session event review, tests, and local exports.',
+    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality metrics, session event review, sensor-space geometry diagnostics, tests, and local exports.',
   },
   {
     phase: 'Next',

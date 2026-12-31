@@ -10,6 +10,7 @@ from contextlib import suppress
 
 import numpy as np
 
+from kernel_companion.core.geometry import synthetic_module_positions
 from kernel_companion.core.model import (
     OpticalChannel,
     TelemetryChunk,
@@ -31,16 +32,37 @@ def canonical_index(
     return ((source_module * 3 + source_id) * 48 + detector_module) * 6 + detector_id
 
 
+def _offset_position(
+    center: tuple[float, float, float], x_offset: float, y_offset: float
+) -> tuple[float, float, float]:
+    return (center[0] + x_offset, center[1] + y_offset, center[2])
+
+
+def _synthetic_optode_positions(
+    centers: dict[int, tuple[float, float, float]], module: int, source_id: int, detector_id: int
+) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    center = centers[module]
+    source = _offset_position(center, source_id * 1.5, 0.0)
+    angle = 2.0 * np.pi * detector_id / 6.0
+    detector = _offset_position(center, float(np.cos(angle)) * 10.0, float(np.sin(angle)) * 10.0)
+    return source, detector
+
+
 def synthetic_channels(modules: int = 24) -> list[OpticalChannel]:
     """Procedural channel layout used only by the simulator.
 
     It includes short within-module channels and a smaller set of nominal long
     cross-module channels so downstream logic exercises the same separation-aware
-    branches as real Kernel data.
+    branches as real Kernel data. Positions are deterministic probe-space
+    coordinates for visualization tests, not anatomical locations.
     """
     channels: list[OpticalChannel] = []
+    centers = synthetic_module_positions(modules)
     for module in range(modules):
         for detector in range(6):
+            source_position, detector_position = _synthetic_optode_positions(
+                centers, module, 0, detector
+            )
             channels.append(
                 OpticalChannel(
                     key=f"M{module:02d}/S0-D{detector}/short",
@@ -49,11 +71,19 @@ def synthetic_channels(modules: int = 24) -> list[OpticalChannel]:
                     detector_module=module,
                     detector_id=detector,
                     separation_mm=10.0,
+                    source_position=source_position,
+                    detector_position=detector_position,
                 )
             )
     for module in range(modules - 1):
         for detector in (1, 4):
             separation = 28.0 + (module % 4) * 5.0
+            source_position, _within_detector = _synthetic_optode_positions(
+                centers, module, 1, detector
+            )
+            _cross_source, detector_position = _synthetic_optode_positions(
+                centers, module + 1, 1, detector
+            )
             channels.append(
                 OpticalChannel(
                     key=f"M{module:02d}S1-M{module + 1:02d}D{detector}/long",
@@ -62,6 +92,8 @@ def synthetic_channels(modules: int = 24) -> list[OpticalChannel]:
                     detector_module=module + 1,
                     detector_id=detector,
                     separation_mm=separation,
+                    source_position=source_position,
+                    detector_position=detector_position,
                 )
             )
     return channels
@@ -203,6 +235,13 @@ def geometry_channels(locs: dict, max_separation_mm: float = 60.0) -> list[Optic
                     if np.isfinite(distance) and distance > 0:
                         raw_distances.append(distance)
     scale = 1000.0 if raw_distances and float(np.median(raw_distances)) < 1.0 else 1.0
+
+    def scaled_optode(position) -> tuple[float, float, float] | None:
+        arr = np.asarray(position, dtype=float).reshape(-1) * scale
+        if len(arr) < 3 or not np.isfinite(arr[:3]).all():
+            return None
+        return (float(arr[0]), float(arr[1]), float(arr[2]))
+
     for sm, source_positions in source_map.items():
         if sm < 0 or sm >= 48:
             continue
@@ -215,6 +254,8 @@ def geometry_channels(locs: dict, max_separation_mm: float = 60.0) -> list[Optic
                         float(np.linalg.norm(source_positions[si] - detector_positions[di])) * scale
                     )
                     if np.isfinite(distance) and 0.0 < distance <= max_separation_mm:
+                        source_position = scaled_optode(source_positions[si])
+                        detector_position = scaled_optode(detector_positions[di])
                         channels.append(
                             OpticalChannel(
                                 key=f"M{sm:02d}S{si}-M{dm:02d}D{di}",
@@ -223,6 +264,8 @@ def geometry_channels(locs: dict, max_separation_mm: float = 60.0) -> list[Optic
                                 detector_module=dm,
                                 detector_id=di,
                                 separation_mm=distance,
+                                source_position=source_position,
+                                detector_position=detector_position,
                             )
                         )
     channels.sort(key=lambda c: (c.source_module, c.source_id, c.detector_module, c.detector_id))

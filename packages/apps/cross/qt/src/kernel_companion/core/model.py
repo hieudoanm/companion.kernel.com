@@ -14,7 +14,11 @@ import numpy as np
 
 @dataclass(frozen=True)
 class OpticalChannel:
-    """One source-detector channel in the flattened optical array."""
+    """One source-detector channel in the flattened optical array.
+
+    Endpoint positions are optional millimetre-scale probe coordinates. They
+    describe sensor geometry only and are not anatomical source locations.
+    """
 
     key: str
     source_module: int
@@ -22,6 +26,8 @@ class OpticalChannel:
     detector_module: int
     detector_id: int
     separation_mm: float
+    source_position: tuple[float, float, float] | None = None
+    detector_position: tuple[float, float, float] | None = None
 
 
 @dataclass(frozen=True)

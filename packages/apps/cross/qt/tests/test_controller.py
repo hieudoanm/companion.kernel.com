@@ -62,3 +62,22 @@ def test_controller_marker_has_active_session_time_and_model(qapp):
     finally:
         controller.shutdown()
         controller.deleteLater()
+
+
+def test_controller_exposes_geometry_and_module_selection(qapp):
+    controller = SessionController()
+    try:
+        controller.start()
+        assert wait_for(lambda: len(controller.geometryModel) == 24)
+        assert len(controller.separationModel) == 5
+        assert controller.geometryStatus == "synthetic probe-space layout"
+        assert controller.selectedModule == 0
+        assert "M00" in controller.selectedModuleSummary
+        controller.selectModule(3)
+        assert controller.selectedModule == 3
+        assert "M03" in controller.selectedModuleSummary
+        controller.selectModule(999)
+        assert controller.selectedModule == 3
+    finally:
+        controller.shutdown()
+        controller.deleteLater()

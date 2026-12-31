@@ -57,6 +57,9 @@ def test_geometry_channels_infers_metres_and_filters_separation():
     assert channels
     assert all(channel.separation_mm <= 60.0 for channel in channels)
     assert any(25.0 <= channel.separation_mm <= 55.0 for channel in channels)
+    assert all(channel.source_position is not None for channel in channels)
+    assert all(channel.detector_position is not None for channel in channels)
+    assert max(channel.source_position[0] for channel in channels) > 10.0
 
 
 def test_kernel_task_events_keep_device_time_separate_from_observed_wall_time():
