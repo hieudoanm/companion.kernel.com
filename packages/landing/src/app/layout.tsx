@@ -8,6 +8,29 @@ const SITE_URL = 'https://hieudoanm.github.io/companion.kernel.com/';
 
 const themeScript = `try{const t=localStorage.getItem('kernel-companion-theme');if(t==='kernel-light'||t==='kernel-dark')document.documentElement.dataset.theme=t}catch{}`;
 
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'Kernel Companion',
+      url: 'https://hieudoanm.github.io/companion.kernel.com/',
+      description:
+        'Kernel Companion is an independent open-source local-first workstation for Kernel Flow TD-fNIRS moments, integrated EEG, quality monitoring, portable exports, and archive review.'
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Kernel Companion',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      description:
+        'Kernel Companion is an independent open-source local-first workstation for Kernel Flow TD-fNIRS moments, integrated EEG, quality monitoring, portable exports, and archive review.',
+      url: 'https://hieudoanm.github.io/companion.kernel.com/',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+    }
+  ]
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Kernel Companion — Local-first TD-fNIRS and EEG workstation',
@@ -48,6 +71,10 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
       <Navbar />
       {children}
       <Footer />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
     </body>
   </html>
 );
