@@ -38,6 +38,14 @@ def _offset_position(
     return (center[0] + x_offset, center[1] + y_offset, center[2])
 
 
+def _artifact_envelope(times: np.ndarray) -> np.ndarray:
+    """Deterministic intermittent artifact envelope used only by the simulator."""
+    phase = np.mod(np.asarray(times, dtype=float), 24.0)
+    primary = np.exp(-0.5 * ((phase - 9.6) / 0.55) ** 2)
+    secondary = 0.65 * np.exp(-0.5 * ((phase - 17.8) / 0.38) ** 2)
+    return np.clip(primary + secondary, 0.0, 1.0)
+
+
 def _synthetic_optode_positions(
     centers: dict[int, tuple[float, float, float]], module: int, source_id: int, detector_id: int
 ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
@@ -155,7 +163,15 @@ class SyntheticKernelStream:
                 out[:, c, wavelength, MOMENT_VARIANCE] = (
                     variance_base + (350.0 + 900.0 * depth) * activation
                 )
+        artifact = _artifact_envelope(times)
+        artifact_gain = 0.75 + 0.5 * ((np.arange(count) * 13) % 9) / 8.0
+        motion = artifact[:, None] * artifact_gain[None, :]
+        out[:, :, :, MOMENT_SUM] *= 1.0 + 0.14 * motion[:, :, None]
+        out[:, :, :, MOMENT_MEAN] += (35.0 * motion)[:, :, None]
+        out[:, :, :, MOMENT_VARIANCE] *= 1.0 + 0.22 * motion[:, :, None]
         missing = (channel_mod >= self.modules) | (self.rng.random((n, count)) < 0.002)
+        dropout_modules = (channel_mod % 6) == 2
+        missing |= (artifact[:, None] > 0.55) & dropout_modules[None, :]
         out[missing] = -np.inf
         return times.astype(np.float64), out
 
@@ -168,16 +184,23 @@ class SyntheticKernelStream:
             theta = 9.0 * np.sin(2 * np.pi * 5.8 * times + channel * 0.13)
             alpha = 13.0 * np.sin(2 * np.pi * 10.0 * times + channel * 0.21)
             beta = 5.5 * np.sin(2 * np.pi * 20.0 * times + channel * 0.17)
-            noise = self.rng.normal(0.0, 4.0, n)
-            eeg[:, channel, 0] = theta + alpha + beta + noise
+            noise = self.rng.normal(0.0, 4.0 * (2.2 if channel == 4 else 1.0), n)
+            artifact = _artifact_envelope(times)
+            burst_gain = 0.75 + 0.5 * ((channel * 7) % 5) / 4.0
+            burst = 110.0 * artifact * np.sin(2 * np.pi * 31.0 * times + channel * 0.37)
+            eeg[:, channel, 0] = theta + alpha + beta + noise + burst * burst_gain
             base = 0.72 + 0.16 * np.sin(channel * 0.51)
-            eeg[:, channel, 1] = np.clip(base + self.rng.normal(0.0, 0.025, n), 0.0, 1.0)
+            contact = base + self.rng.normal(0.0, 0.025, n) - 0.28 * artifact
+            eeg[:, channel, 1] = np.clip(contact, 0.0, 1.0)
         return times.astype(np.float64), eeg
 
     def _retained(self, timestamps: np.ndarray) -> np.ndarray:
         retained = np.full((len(timestamps), 48), -1.0, dtype=np.float32)
+        artifact = _artifact_envelope(timestamps)
         for module in range(self.modules):
             value = 0.78 + 0.16 * np.sin(timestamps / 31.0 + module * 0.41)
+            if module % 5 == 2:
+                value = value - 0.18 * artifact
             retained[:, module] = np.clip(value, 0.0, 1.0)
         return retained
 

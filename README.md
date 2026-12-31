@@ -27,7 +27,7 @@ hardware uses the official Kernel SDK and requires the local `kortex`
 acquisition driver. Session review includes quick manual markers, Kernel task
 event alignment, trend overlays, estimated sampling rates, long/short
 optical-channel inventory, sensor-space module geometry, and separation-class
-diagnostics.
+diagnostics, plus real-time optical/EEG artifact and signal-integrity alerts.
 
 
 ## Desktop screenshots
@@ -39,7 +39,14 @@ Synthetic-telemetry captures of the PySide6/QtQuick workstation:
 | [![Live session in dark theme](packages/apps/cross/qt/screenshots/live-dark.png)](packages/apps/cross/qt/screenshots/live-dark.png) | [![Live session in light theme](packages/apps/cross/qt/screenshots/live-light.png)](packages/apps/cross/qt/screenshots/live-light.png) |
 | [![Analysis in dark theme](packages/apps/cross/qt/screenshots/analysis-dark.png)](packages/apps/cross/qt/screenshots/analysis-dark.png) | [![Analysis in light theme](packages/apps/cross/qt/screenshots/analysis-light.png)](packages/apps/cross/qt/screenshots/analysis-light.png) |
 | [![Sensor-space geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-dark.png)](packages/apps/cross/qt/screenshots/geometry-dark.png) | [![Sensor-space geometry in light theme](packages/apps/cross/qt/screenshots/geometry-light.png)](packages/apps/cross/qt/screenshots/geometry-light.png) |
+| [![Quality diagnostics in dark theme](packages/apps/cross/qt/screenshots/quality-dark.png)](packages/apps/cross/qt/screenshots/quality-dark.png) | [![Quality diagnostics in light theme](packages/apps/cross/qt/screenshots/quality-light.png)](packages/apps/cross/qt/screenshots/quality-light.png) |
 | [![Settings in dark theme](packages/apps/cross/qt/screenshots/settings-dark.png)](packages/apps/cross/qt/screenshots/settings-dark.png) | [![Settings in light theme](packages/apps/cross/qt/screenshots/settings-light.png)](packages/apps/cross/qt/screenshots/settings-light.png) |
+
+Artifact-alert and quality-trend captures:
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Artifact quality review in dark theme](packages/apps/cross/qt/screenshots/quality-artifact-dark.png)](packages/apps/cross/qt/screenshots/quality-artifact-dark.png) | [![Artifact quality review in light theme](packages/apps/cross/qt/screenshots/quality-artifact-light.png)](packages/apps/cross/qt/screenshots/quality-artifact-light.png) |
 
 Event timeline, quick-marker, and trend-overlay captures:
 
@@ -57,6 +64,7 @@ Minimum-size layout checks:
 | Compact geometry, dark | Compact geometry, light |
 | --- | --- |
 | [![Compact geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-compact-dark.png)](packages/apps/cross/qt/screenshots/geometry-compact-dark.png) | [![Compact geometry in light theme](packages/apps/cross/qt/screenshots/geometry-compact-light.png)](packages/apps/cross/qt/screenshots/geometry-compact-light.png) |
+| [![Compact quality diagnostics in dark theme](packages/apps/cross/qt/screenshots/quality-compact-dark.png)](packages/apps/cross/qt/screenshots/quality-compact-dark.png) | [![Compact quality diagnostics in light theme](packages/apps/cross/qt/screenshots/quality-compact-light.png)](packages/apps/cross/qt/screenshots/quality-compact-light.png) |
 
 ## Landing site
 

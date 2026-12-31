@@ -21,11 +21,13 @@ CAPTURES = [
     (0, "dark", "live-dark.png"),
     (1, "dark", "analysis-dark.png"),
     (2, "dark", "geometry-dark.png"),
-    (3, "dark", "settings-dark.png"),
+    (3, "dark", "quality-dark.png"),
+    (4, "dark", "settings-dark.png"),
     (0, "light", "live-light.png"),
     (1, "light", "analysis-light.png"),
     (2, "light", "geometry-light.png"),
-    (3, "light", "settings-light.png"),
+    (3, "light", "quality-light.png"),
+    (4, "light", "settings-light.png"),
 ]
 
 COMPACT_CAPTURES = [
@@ -33,6 +35,13 @@ COMPACT_CAPTURES = [
     (1, "light", "analysis-compact-light.png"),
     (2, "dark", "geometry-compact-dark.png"),
     (2, "light", "geometry-compact-light.png"),
+    (3, "dark", "quality-compact-dark.png"),
+    (3, "light", "quality-compact-light.png"),
+]
+
+QUALITY_CAPTURES = [
+    (3, "dark", "quality-artifact-dark.png"),
+    (3, "light", "quality-artifact-light.png"),
 ]
 
 EVENT_CAPTURES = [
@@ -122,6 +131,15 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
             written.append(output)
 
         root.resize(1440, 920)
+        pump(app, 1500)
+        for page, mode, filename in QUALITY_CAPTURES:
+            root.setProperty("currentPage", page)
+            theme.setMode(mode)
+            pump(app, 420)
+            output = output_dir / filename
+            capture(root, output)
+            written.append(output)
+
         session.addMarker("eyes closed")
         pump(app, 700)
         for page, mode, filename in EVENT_CAPTURES:

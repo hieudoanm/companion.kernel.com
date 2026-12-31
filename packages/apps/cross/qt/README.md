@@ -30,8 +30,12 @@ are separate; real hardware and synthetic development sources share the same
   timestamps, quick marker controls, a review timeline, and trend overlays.
 - Acquisition-health inventory: estimated optical/EEG sampling rates, sample
   counts, event counts, and long/short source-detector channel classes.
+- Real-time quality and artifact diagnostics: optical motion transients,
+  temporal dropouts and intermittent channels, synchronized EEG artifact bursts,
+  flat/noisy/low-contact EEG channels, an alert center, and edge-triggered
+  quality events in the session timeline.
 - Local session export: compressed telemetry NPZ, channel metadata, events,
-  and a machine-readable summary. Events preserve UNIX observation time,
+  and a machine-readable summary including acquisition-quality state. Events preserve UNIX observation time,
   active session time, and the original device/stream timestamp when present.
   Channel exports include probe-space source/detector endpoint positions when available.
 - Explicit offline device workflow controls: initialize, tune, lasers on/off,
@@ -41,7 +45,7 @@ are separate; real hardware and synthetic development sources share the same
 ## Screenshots
 
 The interface is validated in dark and light themes across the Live, Analysis,
-Geometry, and Settings pages. These images are generated from hardware-free synthetic
+Geometry, Quality, and Settings pages. These images are generated from hardware-free synthetic
 Kernel-shaped telemetry.
 
 | Dark theme | Light theme |
@@ -49,7 +53,14 @@ Kernel-shaped telemetry.
 | [![Live session in dark theme](screenshots/live-dark.png)](screenshots/live-dark.png) | [![Live session in light theme](screenshots/live-light.png)](screenshots/live-light.png) |
 | [![Analysis in dark theme](screenshots/analysis-dark.png)](screenshots/analysis-dark.png) | [![Analysis in light theme](screenshots/analysis-light.png)](screenshots/analysis-light.png) |
 | [![Sensor-space geometry in dark theme](screenshots/geometry-dark.png)](screenshots/geometry-dark.png) | [![Sensor-space geometry in light theme](screenshots/geometry-light.png)](screenshots/geometry-light.png) |
+| [![Quality diagnostics in dark theme](screenshots/quality-dark.png)](screenshots/quality-dark.png) | [![Quality diagnostics in light theme](screenshots/quality-light.png)](screenshots/quality-light.png) |
 | [![Settings in dark theme](screenshots/settings-dark.png)](screenshots/settings-dark.png) | [![Settings in light theme](screenshots/settings-light.png)](screenshots/settings-light.png) |
+
+Artifact-alert and quality-trend captures:
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Artifact quality review in dark theme](screenshots/quality-artifact-dark.png)](screenshots/quality-artifact-dark.png) | [![Artifact quality review in light theme](screenshots/quality-artifact-light.png)](screenshots/quality-artifact-light.png) |
 
 Event timeline, quick-marker, and trend-overlay captures:
 
@@ -67,6 +78,7 @@ Compact minimum-size layouts:
 | Compact geometry, dark | Compact geometry, light |
 | --- | --- |
 | [![Compact geometry in dark theme](screenshots/geometry-compact-dark.png)](screenshots/geometry-compact-dark.png) | [![Compact geometry in light theme](screenshots/geometry-compact-light.png)](screenshots/geometry-compact-light.png) |
+| [![Compact quality diagnostics in dark theme](screenshots/quality-compact-dark.png)](screenshots/quality-compact-dark.png) | [![Compact quality diagnostics in light theme](screenshots/quality-compact-light.png)](screenshots/quality-compact-light.png) |
 
 Regenerate the gallery offscreen:
 
@@ -81,7 +93,9 @@ product. The live views visualize **TD-fNIRS moments and quality**. They do not
 yet claim source localization or validated hemoglobin concentration estimation.
 Long-separation and higher-order moments are generally more brain-sensitive,
 while short-separation and lower-order moments are more scalp-sensitive; the UI
-labels them accordingly rather than overclaiming.
+labels them accordingly rather than overclaiming. Artifact alerts are operator
+quality cues and edge-triggered review annotations; they do not repair signals,
+prove artifact origin, or classify physiology.
 
 ## Run
 

@@ -30,6 +30,7 @@ from kernel_companion.core.metrics import (
     summarize_optics,
 )
 from kernel_companion.core.model import TelemetryEvent
+from kernel_companion.core.quality import build_quality_report
 from kernel_companion.core.stream import KernelFlowStream, SyntheticKernelStream
 
 
@@ -93,6 +94,18 @@ class SessionController(QObject):
         self._geometry_status = "Probe geometry not ready"
         self._selected_module = 0
         self._selected_module_summary = "No module selected"
+        self._optical_motion_intensity = 0.0
+        self._optical_motion_burden = 0.0
+        self._optical_data_availability = 0.0
+        self._optical_intermittent_channels = 0
+        self._eeg_artifact_intensity = 0.0
+        self._eeg_artifact_burden = 0.0
+        self._eeg_flat_channels = 0
+        self._eeg_noisy_channels = 0
+        self._eeg_low_contact_channels = 0
+        self._alert_model: list[dict[str, object]] = []
+        self._artifact_trend: list[float] = []
+        self._quality_alert_active = False
         self._last_metrics_at = 0.0
 
         self._worker_bridge = WorkerBridge(self)
@@ -207,6 +220,51 @@ class SessionController(QObject):
     @Property(list, notify=metricsChanged)
     def moduleModel(self) -> list:
         return self._module_model
+
+    # ----- quality/artifact properties -----------------------------------------
+    @Property(float, notify=metricsChanged)
+    def opticalMotionIntensity(self) -> float:
+        return self._optical_motion_intensity
+
+    @Property(float, notify=metricsChanged)
+    def opticalMotionBurden(self) -> float:
+        return self._optical_motion_burden
+
+    @Property(float, notify=metricsChanged)
+    def opticalDataAvailability(self) -> float:
+        return self._optical_data_availability
+
+    @Property(int, notify=metricsChanged)
+    def opticalIntermittentChannels(self) -> int:
+        return self._optical_intermittent_channels
+
+    @Property(float, notify=metricsChanged)
+    def eegArtifactIntensity(self) -> float:
+        return self._eeg_artifact_intensity
+
+    @Property(float, notify=metricsChanged)
+    def eegArtifactBurden(self) -> float:
+        return self._eeg_artifact_burden
+
+    @Property(int, notify=metricsChanged)
+    def eegFlatChannels(self) -> int:
+        return self._eeg_flat_channels
+
+    @Property(int, notify=metricsChanged)
+    def eegNoisyChannels(self) -> int:
+        return self._eeg_noisy_channels
+
+    @Property(int, notify=metricsChanged)
+    def eegLowContactChannels(self) -> int:
+        return self._eeg_low_contact_channels
+
+    @Property(list, notify=metricsChanged)
+    def alertModel(self) -> list:
+        return self._alert_model
+
+    @Property(list, notify=metricsChanged)
+    def artifactTrend(self) -> list:
+        return self._artifact_trend
 
     @Property(list, notify=eventsChanged)
     def eventModel(self) -> list:
@@ -358,6 +416,25 @@ class SessionController(QObject):
             eeg, sampling_rate=estimate_sampling_rate(eeg_ts, default=500.0)
         )
         self._module_model = module_quality_model(latest_retained)
+        quality = build_quality_report(optical, eeg)
+        self._optical_motion_intensity = quality.optical_motion_intensity
+        self._optical_motion_burden = quality.optical_motion_burden
+        self._optical_data_availability = quality.optical_data_availability
+        self._optical_intermittent_channels = quality.optical_intermittent_channels
+        self._eeg_artifact_intensity = quality.eeg_artifact_intensity
+        self._eeg_artifact_burden = quality.eeg_artifact_burden
+        self._eeg_flat_channels = quality.eeg_flat_channels
+        self._eeg_noisy_channels = quality.eeg_noisy_channels
+        self._eeg_low_contact_channels = quality.eeg_low_contact_channels
+        self._alert_model = [dict(row) for row in quality.alerts]
+        self._maybe_record_quality_alert()
+        if len(optical_ts):
+            artifact_score = max(
+                quality.optical_motion_intensity,
+                quality.eeg_artifact_intensity,
+            )
+            self._artifact_trend.append(float(artifact_score))
+            self._artifact_trend = self._artifact_trend[-240:]
         if len(optical_ts):
             self._response_trend.append(self._long_response)
             self._response_times.append(self._current_elapsed())
@@ -366,6 +443,41 @@ class SessionController(QObject):
         self._update_geometry(optical, latest_retained)
         self._trend_markers = self._markers_for_trend()
         self.metricsChanged.emit()
+
+    def _maybe_record_quality_alert(self) -> None:
+        optical_critical = (
+            self._optical_motion_intensity >= 65.0 or self._optical_motion_burden >= 25.0
+        )
+        eeg_critical = self._eeg_artifact_intensity >= 45.0 or self._eeg_artifact_burden >= 10.0
+        if not (optical_critical or eeg_critical):
+            if (
+                self._optical_motion_intensity < 20.0
+                and self._optical_motion_burden < 2.0
+                and self._eeg_artifact_intensity < 20.0
+                and self._eeg_artifact_burden < 1.0
+            ):
+                self._quality_alert_active = False
+            return
+        if self._quality_alert_active:
+            return
+        modalities = []
+        if optical_critical:
+            modalities.append("optical motion")
+        if eeg_critical:
+            modalities.append("EEG artifact")
+        label = " + ".join(modalities) + " detected"
+        self.buffer.add_event(
+            TelemetryEvent(
+                timestamp=time.time(),
+                name="quality_alert",
+                value=label,
+                source="quality",
+                session_time=self._current_elapsed(),
+            )
+        )
+        self._quality_alert_active = True
+        self._refresh_events()
+        self._trend_markers = self._markers_for_trend()
 
     def _markers_for_trend(self) -> list[dict[str, object]]:
         if len(self._response_times) < 2:
@@ -461,6 +573,8 @@ class SessionController(QObject):
             self._response_trend = []
             self._response_times = []
             self._trend_markers = []
+            self._artifact_trend = []
+            self._quality_alert_active = False
             self._refresh_events()
             self._hardware_status = "connected"
             detail = f"kortex connected · {len(self.stream.channels)} optical channels"
@@ -553,6 +667,8 @@ class SessionController(QObject):
         self._response_trend = []
         self._response_times = []
         self._trend_markers = []
+        self._artifact_trend = []
+        self._quality_alert_active = False
         self._status = "Reset — ready"
         self._refresh_events()
         self._update_metrics()
@@ -571,6 +687,8 @@ class SessionController(QObject):
         self._response_trend = []
         self._response_times = []
         self._trend_markers = []
+        self._artifact_trend = []
+        self._quality_alert_active = False
         self._refresh_events()
         self._source_kind = "synthetic"
         self._hardware_status = "synthetic"
@@ -672,6 +790,10 @@ class SessionController(QObject):
             "estimated_eeg_rate_hz": self._eeg_rate,
             "long_channels": self._long_channels,
             "short_channels": self._short_channels,
+            "optical_motion_burden_percent": self._optical_motion_burden,
+            "optical_data_availability_percent": self._optical_data_availability,
+            "eeg_artifact_burden_percent": self._eeg_artifact_burden,
+            "quality_alerts": self._alert_model,
             "eeg_channel_labels": getattr(self.stream, "eeg_channel_labels", []),
         }
         # Buffer window methods return locked ordered copies, so export does

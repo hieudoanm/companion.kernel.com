@@ -81,3 +81,53 @@ def test_controller_exposes_geometry_and_module_selection(qapp):
     finally:
         controller.shutdown()
         controller.deleteLater()
+
+
+def test_controller_exposes_quality_and_artifact_state(qapp):
+    controller = SessionController()
+    try:
+        controller.start()
+        assert wait_for(lambda: controller.sampleCount > 0)
+        assert 0.0 <= controller.opticalMotionIntensity <= 100.0
+        assert 0.0 <= controller.opticalMotionBurden <= 100.0
+        assert 0.0 <= controller.opticalDataAvailability <= 100.0
+        assert controller.opticalIntermittentChannels >= 0
+        assert 0.0 <= controller.eegArtifactIntensity <= 100.0
+        assert 0.0 <= controller.eegArtifactBurden <= 100.0
+        assert controller.eegFlatChannels >= 0
+        assert controller.eegNoisyChannels >= 0
+        assert controller.eegLowContactChannels >= 0
+        assert controller.alertModel
+        assert {"severity", "title", "detail"} <= set(controller.alertModel[0])
+        assert wait_for(lambda: len(controller.artifactTrend) > 0)
+        controller.reset()
+        assert controller.artifactTrend == []
+    finally:
+        controller.shutdown()
+        controller.deleteLater()
+
+
+def test_controller_quality_alert_event_edges_and_rearms(qapp):
+    controller = SessionController()
+    try:
+        controller._optical_motion_intensity = 80.0
+        controller._maybe_record_quality_alert()
+        controller._maybe_record_quality_alert()
+        events = controller.buffer.events_snapshot()
+        assert len(events) == 1
+        assert events[0].name == "quality_alert"
+        assert events[0].source == "quality"
+        assert "optical motion" in events[0].value
+        assert events[0].session_time is not None
+
+        controller._optical_motion_intensity = 0.0
+        controller._optical_motion_burden = 0.0
+        controller._maybe_record_quality_alert()
+        controller._eeg_artifact_intensity = 60.0
+        controller._maybe_record_quality_alert()
+        events = controller.buffer.events_snapshot()
+        assert len(events) == 2
+        assert "EEG artifact" in events[-1].value
+    finally:
+        controller.shutdown()
+        controller.deleteLater()

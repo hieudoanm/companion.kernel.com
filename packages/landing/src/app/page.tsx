@@ -26,6 +26,11 @@ const features = [
     body: 'The acquisition model reflects Kernel Flow’s whole-head optical cadence while keeping conversion and rendering off the SDK callback thread.',
   },
   {
+    code: 'QA',
+    title: 'Artifact-aware quality review',
+    body: 'Optical motion transients, temporal dropouts, intermittent channels, synchronized EEG bursts, flat/noisy/low-contact channels, and edge-triggered quality events stay visible during acquisition.',
+  },
+  {
     code: 'NPZ',
     title: 'Portable local exports',
     body: 'Compressed telemetry, channel metadata, active-session event timelines, and human-readable session summaries remain local and analysis-ready.',
@@ -40,13 +45,13 @@ const features = [
 const workflow = [
   ['Connect', 'Attach to the local kortex acquisition driver through the official Kernel SDK.'],
   ['Initialize', 'Prepare offline recording, tune detectors, and control lasers through non-blocking hardware operations.'],
-  ['Monitor', 'Inspect optical coupling, moment-response quality, EEG contact quality, events, and trends while recording.'],
+  ['Monitor', 'Inspect optical coupling, moment-response quality, artifact alerts, EEG contact quality, events, and trends while recording.'],
   ['Export', 'Write compressed local session archives without a cloud account or proprietary data silo.'],
 ] as const;
 
 const guardrails = [
   'Moment visualizations are not validated HbO or HbR concentration estimates.',
-  'Optical quality heuristics are acquisition diagnostics, not biomarkers or diagnoses.',
+  'Optical quality and artifact heuristics are acquisition diagnostics, not biomarkers, diagnoses, or signal correction.',
   'Sensor-space topographies are not cortical source localization.',
   'Cognitive-aging claims require leakage controls, reliability analysis, and external validation.',
 ] as const;
@@ -55,7 +60,7 @@ const roadmap = [
   {
     phase: 'Now',
     title: 'Desktop foundation',
-    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality metrics, session event review, sensor-space geometry diagnostics, tests, and local exports.',
+    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality/artifact diagnostics, session event review, sensor-space geometry diagnostics, tests, and local exports.',
   },
   {
     phase: 'Next',

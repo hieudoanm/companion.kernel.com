@@ -50,7 +50,8 @@ Rectangle {
                 { label: "Live session", index: 0 },
                 { label: "Analysis", index: 1 },
                 { label: "Geometry", index: 2 },
-                { label: "Settings", index: 3 }
+                { label: "Quality", index: 3 },
+                { label: "Settings", index: 4 }
             ]
             delegate: Rectangle {
                 required property var modelData

@@ -30,7 +30,7 @@ uv run python scripts/capture_screenshots.py
 - `controllers/session.py` — GUI-thread session state and worker-boundary
   hardware/export jobs exposed to QML.
 - `controllers/theme.py` — dark/light design tokens.
-- `qml/` — Live, Analysis and Settings pages.
+- `qml/` — Live, Analysis, Geometry, Quality, and Settings pages.
 
 ## Conventions
 
