@@ -30,6 +30,12 @@ optical-channel inventory, sensor-space module geometry, and separation-class
 diagnostics, plus real-time optical/EEG artifact and signal-integrity alerts.
 
 
+## Application specification
+
+The detailed product-level feature inventory, completion roadmap, scientific
+boundaries, and hardware-validation gates are documented in
+[docs/APPLICATION.md](docs/APPLICATION.md).
+
 ## Desktop screenshots
 
 Synthetic-telemetry captures of the PySide6/QtQuick workstation:
