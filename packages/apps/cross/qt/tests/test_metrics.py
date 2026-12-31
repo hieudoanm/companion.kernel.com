@@ -40,8 +40,10 @@ def test_eeg_band_summary_and_display_series():
     stream = SyntheticKernelStream(modules=2, realtime=False, seed=5)
     chunks = [stream.read() for _ in range(6)]
     eeg = np.concatenate([chunk.eeg for chunk in chunks], axis=0)
-    bands = eeg_band_summary(eeg)
+    bands = eeg_band_summary(eeg, sampling_rate=500.0)
     assert {row["name"] for row in bands} == {"delta", "theta", "alpha", "beta"}
+    assert all(0.0 <= row["value"] <= 100.0 for row in bands)
+    assert sum(row["value"] for row in bands) <= 101.0
     series = eeg_display_series(eeg)
     assert len(series) == 8
 

@@ -159,7 +159,7 @@ def estimate_sampling_rate(timestamps: np.ndarray, default: float = 500.0) -> fl
 
 
 def eeg_band_summary(
-    eeg_window: np.ndarray, sampling_rate: float = 128.0
+    eeg_window: np.ndarray, sampling_rate: float = 500.0
 ) -> list[dict[str, object]]:
     """Welch relative band powers over populated EEG channels."""
     if len(eeg_window) < int(sampling_rate):
@@ -173,11 +173,13 @@ def eeg_band_summary(
     freqs, psd = welch(signals, fs=sampling_rate, nperseg=min(len(signals[0]), 256), axis=1)
     bands = {"delta": (1, 4), "theta": (4, 8), "alpha": (8, 13), "beta": (13, 30)}
     total_mask = (freqs >= 1) & (freqs <= 30)
-    total = psd[:, total_mask].mean(axis=1).sum()
+    # Integrate spectral density across frequency bins. Averaging density
+    # instead would make narrow high-amplitude bands exceed 100% of the total.
+    total = psd[:, total_mask].sum()
     rows = []
     for name, (lo, hi) in bands.items():
         mask = (freqs >= lo) & (freqs < hi)
-        power = psd[:, mask].mean(axis=1).sum()
+        power = psd[:, mask].sum()
         rows.append({"name": name, "value": float(power / max(total, 1e-12) * 100.0)})
     return rows
 

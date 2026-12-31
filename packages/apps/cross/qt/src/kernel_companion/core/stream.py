@@ -397,9 +397,17 @@ class KernelFlowStream:
     def _on_task(self, timestamps, events) -> None:
         names = events.get("events", []) if isinstance(events, dict) else []
         values = events.get("values", []) if isinstance(events, dict) else []
-        stamp = float(np.asarray(timestamps)[-1]) if len(np.asarray(timestamps)) else time.time()
+        arr = np.asarray(timestamps)
+        stream_stamp = float(arr[-1]) if len(arr) else None
+        observed_at = time.time()
         converted = tuple(
-            TelemetryEvent(timestamp=stamp, name=str(name), value=str(value))
+            TelemetryEvent(
+                timestamp=observed_at,
+                name=str(name),
+                value=str(value),
+                source="kernel_task",
+                stream_timestamp=stream_stamp,
+            )
             for name, value in zip(names, values, strict=False)
         )
         if converted:

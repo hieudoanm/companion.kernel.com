@@ -4,14 +4,14 @@ import QtQuick.Layouts
 Flow {
     id: grid
     property var modules: []
-    spacing: 5
+    spacing: 4
 
     Repeater {
         model: grid.modules
         delegate: Rectangle {
             required property var modelData
-            width: 28
-            height: 28
+            width: 24
+            height: 24
             radius: 6
             color: !modelData.active ? theme.surfaceAlt
                 : modelData.quality > 0.75 ? theme.successSoft
@@ -27,7 +27,7 @@ Flow {
                 anchors.centerIn: parent
                 text: modelData.module
                 color: modelData.active ? theme.text : theme.textMuted
-                font.pixelSize: 9
+                font.pixelSize: 8
                 font.weight: Font.Medium
             }
         }

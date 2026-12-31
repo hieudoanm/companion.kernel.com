@@ -3,9 +3,11 @@ import QtQuick
 Canvas {
     id: chart
     property var values: []
+    property var markers: []
     property color lineColor: theme.cyan
 
     onValuesChanged: requestPaint()
+    onMarkersChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -27,6 +29,23 @@ Canvas {
             ctx.moveTo(0, y * height / 4)
             ctx.lineTo(width, y * height / 4)
             ctx.stroke()
+        }
+        if (markers && markers.length) {
+            ctx.font = "9px sans-serif"
+            for (var m = 0; m < markers.length; m++) {
+                var mx = Math.max(0, Math.min(1, markers[m].x)) * width
+                ctx.strokeStyle = theme.warning
+                ctx.globalAlpha = 0.62
+                ctx.lineWidth = 1
+                ctx.beginPath()
+                ctx.moveTo(mx, 0)
+                ctx.lineTo(mx, height)
+                ctx.stroke()
+                ctx.globalAlpha = 0.95
+                ctx.fillStyle = theme.warning
+                ctx.fillText(markers[m].timeLabel, Math.min(width - 30, mx + 4), 11)
+            }
+            ctx.globalAlpha = 1.0
         }
         if (!values || values.length < 2)
             return

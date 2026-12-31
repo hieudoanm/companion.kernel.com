@@ -24,7 +24,9 @@ uv run ruff check .
 
 The app starts with hardware-free synthetic Kernel-shaped telemetry. Live
 hardware uses the official Kernel SDK and requires the local `kortex`
-acquisition driver.
+acquisition driver. Session review includes quick manual markers, Kernel task
+event alignment, trend overlays, estimated sampling rates, and long/short
+optical-channel inventory.
 
 
 ## Desktop screenshots
@@ -36,6 +38,13 @@ Synthetic-telemetry captures of the PySide6/QtQuick workstation:
 | [![Live session in dark theme](packages/apps/cross/qt/screenshots/live-dark.png)](packages/apps/cross/qt/screenshots/live-dark.png) | [![Live session in light theme](packages/apps/cross/qt/screenshots/live-light.png)](packages/apps/cross/qt/screenshots/live-light.png) |
 | [![Analysis in dark theme](packages/apps/cross/qt/screenshots/analysis-dark.png)](packages/apps/cross/qt/screenshots/analysis-dark.png) | [![Analysis in light theme](packages/apps/cross/qt/screenshots/analysis-light.png)](packages/apps/cross/qt/screenshots/analysis-light.png) |
 | [![Settings in dark theme](packages/apps/cross/qt/screenshots/settings-dark.png)](packages/apps/cross/qt/screenshots/settings-dark.png) | [![Settings in light theme](packages/apps/cross/qt/screenshots/settings-light.png)](packages/apps/cross/qt/screenshots/settings-light.png) |
+
+Event timeline, quick-marker, and trend-overlay captures:
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Live event controls in dark theme](packages/apps/cross/qt/screenshots/live-events-dark.png)](packages/apps/cross/qt/screenshots/live-events-dark.png) | [![Live event controls in light theme](packages/apps/cross/qt/screenshots/live-events-light.png)](packages/apps/cross/qt/screenshots/live-events-light.png) |
+| [![Analysis event timeline in dark theme](packages/apps/cross/qt/screenshots/analysis-events-dark.png)](packages/apps/cross/qt/screenshots/analysis-events-dark.png) | [![Analysis event timeline in light theme](packages/apps/cross/qt/screenshots/analysis-events-light.png)](packages/apps/cross/qt/screenshots/analysis-events-light.png) |
 
 Minimum-size layout checks:
 

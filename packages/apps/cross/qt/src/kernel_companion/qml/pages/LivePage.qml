@@ -94,19 +94,38 @@ ColumnLayout {
             }
             ActionButton {
                 id: markerButton
-                Layout.preferredWidth: 106
-                text: "Drop marker"
+                Layout.preferredWidth: 96
+                compact: true
+                text: "Drop"
                 onClicked: {
                     var label = markerInput.text.trim()
                     session.addMarker(label.length ? label : "manual marker")
                     markerInput.text = ""
                 }
             }
+            ActionButton {
+                Layout.preferredWidth: 50
+                compact: true
+                text: "Rest"
+                onClicked: session.addMarker("rest")
+            }
+            ActionButton {
+                Layout.preferredWidth: 50
+                compact: true
+                text: "Task"
+                onClicked: session.addMarker("task")
+            }
+            ActionButton {
+                Layout.preferredWidth: 62
+                compact: true
+                text: "Artifact"
+                onClicked: session.addMarker("artifact")
+            }
             Text {
                 text: session.sampleCount + " optical samples"
                 color: theme.textMuted
                 font.pixelSize: 11
-                Layout.preferredWidth: 116
+                Layout.preferredWidth: 108
                 horizontalAlignment: Text.AlignRight
             }
         }

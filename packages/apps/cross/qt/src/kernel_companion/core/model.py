@@ -26,9 +26,21 @@ class OpticalChannel:
 
 @dataclass(frozen=True)
 class TelemetryEvent:
+    """A portable event with both wall-clock and active-session timing.
+
+    `timestamp` is UNIX epoch seconds when the companion observed the event.
+    `session_time` is seconds of active acquisition time, excluding pauses, and
+    is filled by the session controller when events enter GUI-owned storage.
+    `stream_timestamp` preserves the original device/stream timestamp when one
+    exists; its clock is device-defined and is not assumed to be UNIX time.
+    """
+
     timestamp: float
     name: str
     value: str = ""
+    source: str = "local"
+    session_time: float | None = None
+    stream_timestamp: float | None = None
 
 
 def empty_moments(channels: int = 0) -> np.ndarray:

@@ -30,3 +30,35 @@ def test_controller_synthetic_tick_updates_metrics(qapp):
     finally:
         controller.shutdown()
         controller.deleteLater()
+
+
+def test_controller_marker_has_active_session_time_and_model(qapp):
+    controller = SessionController()
+    try:
+        controller.start()
+        assert wait_for(lambda: controller.sampleCount > 0)
+        controller.addMarker("task onset")
+        events = controller.buffer.events_snapshot()
+        assert len(events) == 1
+        event = events[0]
+        assert event.name == "manual_marker"
+        assert event.value == "task onset"
+        assert event.source == "manual"
+        assert event.session_time is not None
+        assert 0.0 <= event.session_time <= controller.elapsed + 0.2
+        assert controller.eventCount == 1
+        assert controller.eventModel[0]["label"] == "task onset"
+        assert controller.eventModel[0]["timeLabel"] == "00:00"
+        assert wait_for(lambda: len(controller.trendMarkers) == 1)
+        assert 0.0 <= controller.trendMarkers[0]["x"] <= 1.0
+        controller.pause()
+        paused_elapsed = controller.elapsed
+        controller.addMarker("paused review")
+        paused_event = controller.buffer.events_snapshot()[-1]
+        assert abs(paused_event.session_time - paused_elapsed) < 0.25
+        controller.reset()
+        assert controller.eventCount == 0
+        assert controller.eventModel == []
+    finally:
+        controller.shutdown()
+        controller.deleteLater()

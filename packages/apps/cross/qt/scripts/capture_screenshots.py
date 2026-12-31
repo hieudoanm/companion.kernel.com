@@ -31,6 +31,13 @@ COMPACT_CAPTURES = [
     (1, "light", "analysis-compact-light.png"),
 ]
 
+EVENT_CAPTURES = [
+    (0, "dark", "live-events-dark.png"),
+    (1, "dark", "analysis-events-dark.png"),
+    (0, "light", "live-events-light.png"),
+    (1, "light", "analysis-events-light.png"),
+]
+
 
 def pump(app: QGuiApplication, milliseconds: int) -> None:
     deadline = time.monotonic() + milliseconds / 1000
@@ -84,7 +91,13 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         session.start()
-        pump(app, 3600)
+        pump(app, 1100)
+        session.addMarker("rest baseline")
+        pump(app, 1050)
+        session.addMarker("task onset")
+        pump(app, 1050)
+        session.addMarker("artifact check")
+        pump(app, 500)
         for page, mode, filename in CAPTURES:
             root.setProperty("currentPage", page)
             theme.setMode(mode)
@@ -96,6 +109,17 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
         root.resize(1120, 760)
         pump(app, 420)
         for page, mode, filename in COMPACT_CAPTURES:
+            root.setProperty("currentPage", page)
+            theme.setMode(mode)
+            pump(app, 420)
+            output = output_dir / filename
+            capture(root, output)
+            written.append(output)
+
+        root.resize(1440, 920)
+        session.addMarker("eyes closed")
+        pump(app, 700)
+        for page, mode, filename in EVENT_CAPTURES:
             root.setProperty("currentPage", page)
             theme.setMode(mode)
             pump(app, 420)

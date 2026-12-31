@@ -1,5 +1,8 @@
 """Acquisition-boundary tests."""
 
+import threading
+import time
+
 import numpy as np
 
 from kernel_companion.core.stream import (
@@ -54,3 +57,22 @@ def test_geometry_channels_infers_metres_and_filters_separation():
     assert channels
     assert all(channel.separation_mm <= 60.0 for channel in channels)
     assert any(25.0 <= channel.separation_mm <= 55.0 for channel in channels)
+
+
+def test_kernel_task_events_keep_device_time_separate_from_observed_wall_time():
+    stream = object.__new__(KernelFlowStream)
+    stream.channels = []
+    stream._pending = []
+    stream._lock = threading.Lock()
+    before = time.time()
+    stream._on_task([42.25], {"events": ["task_onset"], "values": ["go"]})
+    after = time.time()
+    chunk = stream.read()
+    assert len(chunk.events) == 1
+    event = chunk.events[0]
+    assert event.name == "task_onset"
+    assert event.value == "go"
+    assert event.source == "kernel_task"
+    assert event.stream_timestamp == 42.25
+    assert before <= event.timestamp <= after
+    assert event.session_time is None

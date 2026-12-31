@@ -18,21 +18,25 @@ ColumnLayout {
                 font.pixelSize: 11
                 Layout.preferredWidth: 48
             }
-            Rectangle {
+            Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 8
-                radius: 4
-                color: theme.line
+
                 Rectangle {
-                    width: parent.width * Math.min(65, modelData.value) / 65
+                    anchors.fill: parent
+                    radius: 4
+                    color: theme.line
+                }
+                Rectangle {
+                    anchors.left: parent.left
+                    width: Math.max(2, parent.width * Math.min(65, modelData.value) / 65)
                     height: parent.height
-                    radius: parent.radius
+                    radius: 4
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: theme.accent }
                         GradientStop { position: 1; color: theme.cyan }
                     }
-                    Behavior on width { NumberAnimation { duration: 180 } }
                 }
             }
             Text {

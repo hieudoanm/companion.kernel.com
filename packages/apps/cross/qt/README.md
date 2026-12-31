@@ -21,8 +21,13 @@ are separate; real hardware and synthetic development sources share the same
 - Integrated 500 Hz-class EEG voltage and contact-quality fraction display for
   the 32-wide Kernel EEG array (populated channels depend on hardware).
 - Per-module retained-channel/coupling quality grid.
+- Session-scoped manual markers and Kernel task events with active-acquisition
+  timestamps, quick marker controls, a review timeline, and trend overlays.
+- Acquisition-health inventory: estimated optical/EEG sampling rates, sample
+  counts, event counts, and long/short source-detector channel classes.
 - Local session export: compressed telemetry NPZ, channel metadata, events,
-  and a machine-readable summary.
+  and a machine-readable summary. Events preserve UNIX observation time,
+  active session time, and the original device/stream timestamp when present.
 - Explicit offline device workflow controls: initialize, tune, lasers on/off,
   and local SNIRF recording.
 
@@ -38,6 +43,13 @@ Kernel-shaped telemetry.
 | [![Live session in dark theme](screenshots/live-dark.png)](screenshots/live-dark.png) | [![Live session in light theme](screenshots/live-light.png)](screenshots/live-light.png) |
 | [![Analysis in dark theme](screenshots/analysis-dark.png)](screenshots/analysis-dark.png) | [![Analysis in light theme](screenshots/analysis-light.png)](screenshots/analysis-light.png) |
 | [![Settings in dark theme](screenshots/settings-dark.png)](screenshots/settings-dark.png) | [![Settings in light theme](screenshots/settings-light.png)](screenshots/settings-light.png) |
+
+Event timeline, quick-marker, and trend-overlay captures:
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Live event controls in dark theme](screenshots/live-events-dark.png)](screenshots/live-events-dark.png) | [![Live event controls in light theme](screenshots/live-events-light.png)](screenshots/live-events-light.png) |
+| [![Analysis event timeline in dark theme](screenshots/analysis-events-dark.png)](screenshots/analysis-events-dark.png) | [![Analysis event timeline in light theme](screenshots/analysis-events-light.png)](screenshots/analysis-events-light.png) |
 
 Compact minimum-size layouts:
 

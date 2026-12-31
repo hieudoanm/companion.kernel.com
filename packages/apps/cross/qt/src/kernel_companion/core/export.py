@@ -49,7 +49,14 @@ def export_session(
                 f"{channel.detector_module}\t{channel.detector_id}\t{channel.separation_mm:.3f}\n"
             )
     events = [
-        {"timestamp": event.timestamp, "name": event.name, "value": event.value}
+        {
+            "timestamp": event.timestamp,
+            "session_seconds": event.session_time,
+            "stream_timestamp": event.stream_timestamp,
+            "name": event.name,
+            "value": event.value,
+            "source": event.source,
+        }
         for event in buffer.events_snapshot()
     ]
     (out / "events.json").write_text(json.dumps(events, indent=2) + "\n")
@@ -67,6 +74,10 @@ def export_session(
         "eeg_samples": int(len(eeg_ts)),
         "channels": len(channels),
         "events": len(events),
+        "event_time_convention": metadata.get(
+            "event_time_convention",
+            "timestamp is UNIX epoch seconds; session_seconds is active acquisition time",
+        ),
         "note": (
             "TD-fNIRS moments are exported without claiming hemoglobin conversion "
             "or source localization."

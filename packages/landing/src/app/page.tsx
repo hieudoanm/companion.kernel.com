@@ -28,7 +28,7 @@ const features = [
   {
     code: 'NPZ',
     title: 'Portable local exports',
-    body: 'Compressed telemetry, channel metadata, event markers, and human-readable session summaries remain local and analysis-ready.',
+    body: 'Compressed telemetry, channel metadata, active-session event timelines, and human-readable session summaries remain local and analysis-ready.',
   },
   {
     code: 'KCA',
@@ -55,7 +55,7 @@ const roadmap = [
   {
     phase: 'Now',
     title: 'Desktop foundation',
-    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality metrics, tests, and local exports.',
+    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality metrics, session event review, tests, and local exports.',
   },
   {
     phase: 'Next',

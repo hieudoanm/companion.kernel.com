@@ -33,6 +33,7 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 values: session.responseTrend
+                markers: session.trendMarkers
                 lineColor: theme.cyan
             }
 
@@ -97,7 +98,7 @@ RowLayout {
                 Column {
                     Layout.fillWidth: true
                     Text { text: "Integrated EEG spectrum"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { text: "Welch relative band power across populated channels"; color: theme.textMuted; font.pixelSize: 11 }
+                    Text { text: "Relative 1–30 Hz Welch band power"; color: theme.textMuted; font.pixelSize: 11 }
                 }
                 BandBars {
                     Layout.fillWidth: true
@@ -116,11 +117,21 @@ RowLayout {
 
         Panel {
             Layout.fillWidth: true
-            Layout.preferredHeight: 220
+            Layout.preferredHeight: 178
+
+            EventTimeline {
+                anchors.fill: parent
+                events: session.eventModel
+            }
+        }
+
+        Panel {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 238
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 9
+                spacing: 7
                 Text { text: "Session inventory"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
                 RowLayout {
                     Layout.fillWidth: true
@@ -139,6 +150,24 @@ RowLayout {
                     Text { text: "Optical samples"; color: theme.textSecondary; font.pixelSize: 11 }
                     Item { Layout.fillWidth: true }
                     Text { text: session.sampleCount; color: theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "Optical rate / classes"; color: theme.textSecondary; font.pixelSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: session.opticalRate.toFixed(2) + " Hz · " + session.longChannels + "L/" + session.shortChannels + "S"; color: theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "EEG samples / rate"; color: theme.textSecondary; font.pixelSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: session.eegSampleCount + " · " + session.eegRate.toFixed(0) + " Hz"; color: theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "Events"; color: theme.textSecondary; font.pixelSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: session.eventCount; color: theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
                 }
                 Rectangle { Layout.fillWidth: true; height: 1; color: theme.line }
                 Text { text: "Last export"; color: theme.textSecondary; font.pixelSize: 11 }

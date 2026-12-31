@@ -94,6 +94,10 @@ class TelemetryBuffer:
         with self._lock:
             return self.retained.ordered(samples)
 
+    def add_event(self, event: TelemetryEvent) -> None:
+        with self._lock:
+            self.events.append(event)
+
     def events_snapshot(self) -> list[TelemetryEvent]:
         with self._lock:
             return list(self.events)

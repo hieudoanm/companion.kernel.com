@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 import time
 from contextlib import suppress
+from dataclasses import replace
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
@@ -38,6 +39,7 @@ class SessionController(QObject):
     stateChanged = Signal()
     hardwareChanged = Signal()
     exportChanged = Signal()
+    eventsChanged = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -60,10 +62,14 @@ class SessionController(QObject):
         self._last_export_path = ""
         self._sample_count = 0
         self._eeg_sample_count = 0
+        self._optical_rate = 0.0
+        self._eeg_rate = 0.0
         self._optical_quality = 0.0
         self._coupling = 0.0
         self._active_modules = 0
         self._valid_channels = 0
+        self._long_channels = 0
+        self._short_channels = 0
         self._long_response = 0.0
         self._scalp_response = 0.0
         self._mean_time_shift = 0.0
@@ -72,8 +78,12 @@ class SessionController(QObject):
         self._optical_series: list[list[float]] = []
         self._eeg_series: list[list[float]] = []
         self._response_trend: list[float] = []
+        self._response_times: list[float] = []
+        self._trend_markers: list[dict[str, object]] = []
         self._band_model: list[dict[str, object]] = []
         self._module_model: list[dict[str, object]] = []
+        self._event_model: list[dict[str, object]] = []
+        self._event_count = 0
         self._last_metrics_at = 0.0
 
         self._worker_bridge = WorkerBridge(self)
@@ -145,6 +155,26 @@ class SessionController(QObject):
     def sampleCount(self) -> int:
         return self._sample_count
 
+    @Property(int, notify=metricsChanged)
+    def eegSampleCount(self) -> int:
+        return self._eeg_sample_count
+
+    @Property(float, notify=metricsChanged)
+    def opticalRate(self) -> float:
+        return self._optical_rate
+
+    @Property(float, notify=metricsChanged)
+    def eegRate(self) -> float:
+        return self._eeg_rate
+
+    @Property(int, notify=metricsChanged)
+    def longChannels(self) -> int:
+        return self._long_channels
+
+    @Property(int, notify=metricsChanged)
+    def shortChannels(self) -> int:
+        return self._short_channels
+
     @Property(list, notify=metricsChanged)
     def opticalSeries(self) -> list:
         return self._optical_series
@@ -158,12 +188,24 @@ class SessionController(QObject):
         return self._response_trend
 
     @Property(list, notify=metricsChanged)
+    def trendMarkers(self) -> list:
+        return self._trend_markers
+
+    @Property(list, notify=metricsChanged)
     def bandModel(self) -> list:
         return self._band_model
 
     @Property(list, notify=metricsChanged)
     def moduleModel(self) -> list:
         return self._module_model
+
+    @Property(list, notify=eventsChanged)
+    def eventModel(self) -> list:
+        return self._event_model
+
+    @Property(int, notify=eventsChanged)
+    def eventCount(self) -> int:
+        return self._event_count
 
     # ----- hardware/export properties ---------------------------------------
     @Property(str, notify=hardwareChanged)
@@ -194,6 +236,43 @@ class SessionController(QObject):
     def lastExportPath(self) -> str:
         return self._last_export_path
 
+    # ----- events and session timing -------------------------------------------
+    def _current_elapsed(self) -> float:
+        if self._running:
+            return max(0.0, time.monotonic() - self._started_at)
+        return max(0.0, self._elapsed)
+
+    def _with_session_time(self, event: TelemetryEvent) -> TelemetryEvent:
+        if event.session_time is not None:
+            return event
+        return replace(event, session_time=self._current_elapsed())
+
+    @staticmethod
+    def _time_label(seconds: float) -> str:
+        total = max(0, int(seconds))
+        return f"{total // 60:02d}:{total % 60:02d}"
+
+    def _refresh_events(self) -> None:
+        events = self.buffer.events_snapshot()
+        model: list[dict[str, object]] = []
+        for event in events[-12:][::-1]:
+            session_time = float(event.session_time or 0.0)
+            label = event.value or event.name
+            model.append(
+                {
+                    "name": event.name,
+                    "value": event.value,
+                    "label": label,
+                    "source": event.source,
+                    "sessionTime": session_time,
+                    "timeLabel": self._time_label(session_time),
+                }
+            )
+        if model != self._event_model or len(events) != self._event_count:
+            self._event_model = model
+            self._event_count = len(events)
+            self.eventsChanged.emit()
+
     # ----- acquisition loop ---------------------------------------------------
     def _tick(self) -> None:
         kernel_stream = self._kernel_stream()
@@ -204,8 +283,12 @@ class SessionController(QObject):
                 self.hardwareChanged.emit()
         try:
             chunk = self.stream.read()
+            if chunk.events:
+                chunk.events = tuple(self._with_session_time(event) for event in chunk.events)
             if chunk.has_data:
                 self.buffer.append(chunk)
+                if chunk.events:
+                    self._refresh_events()
         except Exception as exc:
             self._status = f"Acquisition error: {exc}"
             self.stateChanged.emit()
@@ -230,19 +313,47 @@ class SessionController(QObject):
         self._coupling = summary.coupling
         self._active_modules = summary.active_modules
         self._valid_channels = summary.valid_channels
+        self._long_channels = summary.long_channels
+        self._short_channels = summary.short_channels
         self._long_response = summary.long_response
         self._scalp_response = summary.scalp_response
         self._mean_time_shift = summary.mean_time_shift
         self._variance_shift = summary.variance_shift
         self._eeg_quality = eeg_quality(eeg)
+        self._optical_rate = estimate_sampling_rate(optical_ts, default=0.0)
+        self._eeg_rate = estimate_sampling_rate(eeg_ts, default=0.0)
         self._optical_series = optical_display_series(optical, self.stream.channels)
         self._eeg_series = eeg_display_series(eeg)
-        self._band_model = eeg_band_summary(eeg, sampling_rate=estimate_sampling_rate(eeg_ts))
+        self._band_model = eeg_band_summary(
+            eeg, sampling_rate=estimate_sampling_rate(eeg_ts, default=500.0)
+        )
         self._module_model = module_quality_model(latest_retained)
         if len(optical_ts):
             self._response_trend.append(self._long_response)
+            self._response_times.append(self._current_elapsed())
             self._response_trend = self._response_trend[-240:]
+            self._response_times = self._response_times[-240:]
+        self._trend_markers = self._markers_for_trend()
         self.metricsChanged.emit()
+
+    def _markers_for_trend(self) -> list[dict[str, object]]:
+        if len(self._response_times) < 2:
+            return []
+        start = self._response_times[0]
+        end = self._response_times[-1]
+        duration = max(end - start, 1e-6)
+        markers = []
+        for event in self.buffer.events_snapshot()[-10:]:
+            if event.session_time is None or not start <= event.session_time <= end:
+                continue
+            markers.append(
+                {
+                    "x": float((event.session_time - start) / duration),
+                    "label": event.value or event.name,
+                    "timeLabel": self._time_label(event.session_time),
+                }
+            )
+        return markers
 
     # ----- worker management --------------------------------------------------
     def _start_job(self, label: str, operation) -> bool:
@@ -283,6 +394,11 @@ class SessionController(QObject):
             self.stream = result
             self._source_kind = "kernel"
             self.buffer = TelemetryBuffer(len(self.stream.channels))
+            self._elapsed = 0.0
+            self._response_trend = []
+            self._response_times = []
+            self._trend_markers = []
+            self._refresh_events()
             self._hardware_status = "connected"
             detail = f"kortex connected · {len(self.stream.channels)} optical channels"
             if getattr(self.stream, "errors", None):
@@ -355,6 +471,8 @@ class SessionController(QObject):
 
     @Slot()
     def pause(self) -> None:
+        if self._running:
+            self._elapsed = self._current_elapsed()
         self._running = False
         self.timer.stop()
         self._status = "Paused"
@@ -370,7 +488,10 @@ class SessionController(QObject):
         self.buffer.reset()
         self._elapsed = 0.0
         self._response_trend = []
+        self._response_times = []
+        self._trend_markers = []
         self._status = "Reset — ready"
+        self._refresh_events()
         self._update_metrics()
         self.stateChanged.emit()
 
@@ -383,6 +504,11 @@ class SessionController(QObject):
             self.stream.close()
         self.stream = SyntheticKernelStream(realtime=True)
         self.buffer = TelemetryBuffer(len(self.stream.channels))
+        self._elapsed = 0.0
+        self._response_trend = []
+        self._response_times = []
+        self._trend_markers = []
+        self._refresh_events()
         self._source_kind = "synthetic"
         self._hardware_status = "synthetic"
         self._hardware_detail = "Deterministic Kernel-shaped telemetry; no hardware connected"
@@ -439,9 +565,20 @@ class SessionController(QObject):
 
     @Slot(str)
     def addMarker(self, label: str) -> None:
-        timestamp = time.time()
-        self.buffer.events.append(TelemetryEvent(timestamp, "manual_marker", label.strip()))
-        self._status = f"Marker added: {label.strip() or 'manual marker'}"
+        clean = label.strip() or "manual marker"
+        self.buffer.add_event(
+            TelemetryEvent(
+                timestamp=time.time(),
+                name="manual_marker",
+                value=clean,
+                source="manual",
+                session_time=self._current_elapsed(),
+            )
+        )
+        self._refresh_events()
+        self._trend_markers = self._markers_for_trend()
+        self._status = f"Marker added at {self._time_label(self._current_elapsed())}: {clean}"
+        self.metricsChanged.emit()
         self.stateChanged.emit()
 
     @Slot()
@@ -451,6 +588,15 @@ class SessionController(QObject):
             "source": self._source_kind,
             "created_by": "Kernel Companion 0.1.0",
             "elapsed_seconds": self._elapsed,
+            "event_count": len(self.buffer.events_snapshot()),
+            "event_time_convention": (
+                "timestamp is UNIX epoch seconds; session_seconds is active acquisition time "
+                "excluding pauses; stream_timestamp preserves the device clock when present"
+            ),
+            "estimated_optical_rate_hz": self._optical_rate,
+            "estimated_eeg_rate_hz": self._eeg_rate,
+            "long_channels": self._long_channels,
+            "short_channels": self._short_channels,
             "eeg_channel_labels": getattr(self.stream, "eeg_channel_labels", []),
         }
         # Buffer window methods return locked ordered copies, so export does
