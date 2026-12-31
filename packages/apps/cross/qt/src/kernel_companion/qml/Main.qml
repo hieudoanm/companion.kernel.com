@@ -109,6 +109,7 @@ ApplicationWindow {
                     ActionButton {
                         Layout.preferredWidth: 86
                         primary: !session.running
+                        enabled: session.running || session.sourceKind !== "archive"
                         text: session.running ? "Pause" : "Start"
                         onClicked: session.running ? session.pause() : session.start()
                     }
@@ -139,8 +140,10 @@ ApplicationWindow {
 
                 LivePage {}
                 AnalysisPage {}
+                ChannelsPage {}
                 GeometryPage {}
                 QualityPage {}
+                ArchivePage {}
                 SettingsPage {}
             }
 
@@ -159,7 +162,7 @@ ApplicationWindow {
                     }
                     Item { Layout.fillWidth: true }
                     Text {
-                        text: session.sourceKind === "kernel" ? "Live Kernel Flow · kortex SDK · local-first" : "Synthetic Kernel-shaped telemetry · hardware-free"
+                        text: session.sourceKind === "kernel" ? "Live Kernel Flow · kortex SDK · local-first" : (session.sourceKind === "archive" ? "Companion archive · static local review" : "Synthetic Kernel-shaped telemetry · hardware-free")
                         color: theme.textSecondary
                         font.pixelSize: 11
                     }

@@ -49,9 +49,11 @@ Rectangle {
             model: [
                 { label: "Live session", index: 0 },
                 { label: "Analysis", index: 1 },
-                { label: "Geometry", index: 2 },
-                { label: "Quality", index: 3 },
-                { label: "Settings", index: 4 }
+                { label: "Channels", index: 2 },
+                { label: "Geometry", index: 3 },
+                { label: "Quality", index: 4 },
+                { label: "Archive", index: 5 },
+                { label: "Settings", index: 6 }
             ]
             delegate: Rectangle {
                 required property var modelData
@@ -104,7 +106,7 @@ Rectangle {
                 Text { text: "Kernel Flow"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Text {
                     width: parent.width
-                    text: session.sourceKind === "kernel" ? "Live kortex hardware telemetry" : "Synthetic hardware-free telemetry"
+                    text: session.sourceKind === "kernel" ? "Live kortex hardware telemetry" : (session.sourceKind === "archive" ? "Static companion archive review" : "Synthetic hardware-free telemetry")
                     color: theme.textMuted
                     font.pixelSize: 11
                     wrapMode: Text.WordWrap

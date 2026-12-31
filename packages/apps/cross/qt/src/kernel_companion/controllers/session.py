@@ -7,6 +7,7 @@ run in small worker threads and report back through a queued Qt signal.
 
 from __future__ import annotations
 
+import json
 import threading
 import time
 from contextlib import suppress
@@ -16,7 +17,13 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
+from kernel_companion.core.archive import ArchiveReplayStream, CompanionArchive, load_archive
 from kernel_companion.core.buffer import TelemetryBuffer
+from kernel_companion.core.channel_inspector import (
+    build_channel_inventory,
+    channel_detail,
+    filter_channel_inventory,
+)
 from kernel_companion.core.export import export_session
 from kernel_companion.core.geometry import module_geometry_model, separation_histogram
 from kernel_companion.core.metrics import (
@@ -30,7 +37,7 @@ from kernel_companion.core.metrics import (
     summarize_optics,
 )
 from kernel_companion.core.model import TelemetryEvent
-from kernel_companion.core.quality import build_quality_report
+from kernel_companion.core.quality import build_quality_report, optical_motion_metrics
 from kernel_companion.core.stream import KernelFlowStream, SyntheticKernelStream
 
 
@@ -45,6 +52,9 @@ class SessionController(QObject):
     exportChanged = Signal()
     eventsChanged = Signal()
     geometryChanged = Signal()
+    metadataChanged = Signal()
+    archiveChanged = Signal()
+    channelsChanged = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -106,7 +116,31 @@ class SessionController(QObject):
         self._alert_model: list[dict[str, object]] = []
         self._artifact_trend: list[float] = []
         self._quality_alert_active = False
+        self._archive_path = ""
+        self._archive_status = "No archive loaded"
+        self._archive_metadata_model: list[dict[str, object]] = []
+        self._archive_file_model: list[dict[str, object]] = []
+        self._archive_report_text = ""
+        self._channel_inventory: list[dict[str, object]] = []
+        self._channel_model: list[dict[str, object]] = []
+        self._channel_result_count = 0
+        self._channel_query = ""
+        self._channel_module = -1
+        self._channel_separation_class = "all"
+        self._channel_state = "all"
+        self._selected_channel_index = -1
+        self._selected_channel_detail: dict[str, object] = {}
         self._last_metrics_at = 0.0
+        self._subject_id = "P01"
+        self._operator_name = ""
+        self._session_label = ""
+        self._session_notes = ""
+        self._wavelengths_nm = [690.0, 905.0]
+        self._started_wallclock: float | None = None
+        self._metadata_path = (
+            Path.home() / "Documents" / "kernel-companion" / "session-metadata.json"
+        )
+        self._load_session_metadata()
 
         self._worker_bridge = WorkerBridge(self)
         self._worker_bridge.finished.connect(self._job_finished)
@@ -324,6 +358,125 @@ class SessionController(QObject):
     def lastExportPath(self) -> str:
         return self._last_export_path
 
+    # ----- session metadata ----------------------------------------------------
+    @Property(str, notify=metadataChanged)
+    def subjectId(self) -> str:
+        return self._subject_id
+
+    @Property(str, notify=metadataChanged)
+    def operatorName(self) -> str:
+        return self._operator_name
+
+    @Property(str, notify=metadataChanged)
+    def sessionLabel(self) -> str:
+        return self._session_label
+
+    @Property(str, notify=metadataChanged)
+    def sessionNotes(self) -> str:
+        return self._session_notes
+
+    @Property(str, notify=metadataChanged)
+    def wavelengthsText(self) -> str:
+        return ", ".join(f"{value:g}" for value in self._wavelengths_nm)
+
+    # ----- archive-review properties --------------------------------------------
+    @Property(str, notify=archiveChanged)
+    def archivePath(self) -> str:
+        return self._archive_path
+
+    @Property(str, notify=archiveChanged)
+    def archiveStatus(self) -> str:
+        return self._archive_status
+
+    @Property(list, notify=archiveChanged)
+    def archiveMetadataModel(self) -> list:
+        return self._archive_metadata_model
+
+    @Property(list, notify=archiveChanged)
+    def archiveFileModel(self) -> list:
+        return self._archive_file_model
+
+    @Property(str, notify=archiveChanged)
+    def archiveReportText(self) -> str:
+        return self._archive_report_text
+
+    # ----- optical channel inspector properties ---------------------------------
+    @Property(list, notify=channelsChanged)
+    def channelInventoryModel(self) -> list:
+        return self._channel_model
+
+    @Property(int, notify=channelsChanged)
+    def channelResultCount(self) -> int:
+        return self._channel_result_count
+
+    @Property(int, notify=channelsChanged)
+    def selectedChannelIndex(self) -> int:
+        return self._selected_channel_index
+
+    @Property(dict, notify=channelsChanged)
+    def selectedChannel(self) -> dict:
+        return self._selected_channel_detail
+
+    @staticmethod
+    def _parse_wavelengths(text: str) -> list[float]:
+        parts = text.replace(",", " ").split()
+        try:
+            values = [float(part) for part in parts]
+        except ValueError:
+            values = []
+        values = [value for value in values if 500.0 <= value <= 1100.0]
+        return values[:2] if len(values) >= 2 else [690.0, 905.0]
+
+    def _load_session_metadata(self) -> None:
+        try:
+            payload = json.loads(self._metadata_path.read_text())
+        except (OSError, json.JSONDecodeError):
+            return
+        self._subject_id = str(payload.get("subject_id") or self._subject_id)[:80]
+        self._operator_name = str(payload.get("operator_name") or "")[:120]
+        self._session_label = str(payload.get("session_label") or "")[:120]
+        self._session_notes = str(payload.get("session_notes") or "")[:2000]
+        wavelengths = payload.get("wavelengths_nm")
+        if isinstance(wavelengths, list) and len(wavelengths) >= 2:
+            try:
+                parsed = [float(wavelengths[0]), float(wavelengths[1])]
+            except (TypeError, ValueError):
+                parsed = []
+            if all(500.0 <= value <= 1100.0 for value in parsed):
+                self._wavelengths_nm = parsed
+
+    def _save_session_metadata(self) -> None:
+        payload = {
+            "subject_id": self._subject_id,
+            "operator_name": self._operator_name,
+            "session_label": self._session_label,
+            "session_notes": self._session_notes,
+            "wavelengths_nm": self._wavelengths_nm,
+        }
+        try:
+            self._metadata_path.parent.mkdir(parents=True, exist_ok=True)
+            self._metadata_path.write_text(json.dumps(payload, indent=2) + "\n")
+        except OSError:
+            pass
+
+    @Slot(str, str, str, str, str)
+    def setSessionMetadata(
+        self,
+        subject_id: str,
+        operator_name: str,
+        session_label: str,
+        session_notes: str,
+        wavelengths_text: str,
+    ) -> None:
+        """Update persisted export metadata from the Settings page."""
+        self._subject_id = subject_id.strip()[:80] or "P01"
+        self._operator_name = operator_name.strip()[:120]
+        self._session_label = session_label.strip()[:120]
+        self._session_notes = session_notes.strip()[:2000]
+        self._wavelengths_nm = self._parse_wavelengths(wavelengths_text)
+        self._save_session_metadata()
+        self.metadataChanged.emit()
+
     # ----- events and session timing -------------------------------------------
     def _current_elapsed(self) -> float:
         if self._running:
@@ -440,11 +593,14 @@ class SessionController(QObject):
             self._response_times.append(self._current_elapsed())
             self._response_trend = self._response_trend[-240:]
             self._response_times = self._response_times[-240:]
+        self._refresh_channel_inspector(optical)
         self._update_geometry(optical, latest_retained)
         self._trend_markers = self._markers_for_trend()
         self.metricsChanged.emit()
 
     def _maybe_record_quality_alert(self) -> None:
+        if self._source_kind == "archive":
+            return
         optical_critical = (
             self._optical_motion_intensity >= 65.0 or self._optical_motion_burden >= 25.0
         )
@@ -530,6 +686,147 @@ class SessionController(QObject):
             f"mean {float(row['meanSeparation']):.1f} mm"
         )
 
+    # ----- optical channel inspector ---------------------------------------------
+    def _default_channel_index(self) -> int:
+        if not self._channel_inventory:
+            return -1
+        for row in self._channel_inventory:
+            if row["separationClass"] == "long" and row["state"] in {"valid", "intermittent"}:
+                return int(row["index"])
+        return int(self._channel_inventory[0]["index"])
+
+    def _refresh_channel_inspector(self, optical: np.ndarray) -> None:
+        self._channel_inventory = build_channel_inventory(optical, self.stream.channels)
+        matched = filter_channel_inventory(
+            self._channel_inventory,
+            query=self._channel_query,
+            module=self._channel_module,
+            separation_class=self._channel_separation_class,
+            state=self._channel_state,
+            limit=max(1, len(self._channel_inventory) + 1),
+        )
+        self._channel_result_count = len(matched)
+        self._channel_model = matched[:160]
+        if self._channel_inventory:
+            valid_indices = {int(row["index"]) for row in self._channel_inventory}
+            if self._selected_channel_index not in valid_indices:
+                self._selected_channel_index = self._default_channel_index()
+            try:
+                self._selected_channel_detail = channel_detail(
+                    optical, self.stream.channels, self._selected_channel_index
+                )
+            except (IndexError, TypeError):
+                self._selected_channel_detail = {}
+        else:
+            self._selected_channel_index = -1
+            self._selected_channel_detail = {}
+        self.channelsChanged.emit()
+
+    def _apply_channel_filter(self) -> None:
+        optical_ts, optical = self.buffer.optical_window(180)
+        del optical_ts
+        self._refresh_channel_inspector(optical)
+
+    # ----- archive review -------------------------------------------------------
+    def _clear_archive_state(self, status: str = "No archive loaded") -> None:
+        self._archive_path = ""
+        self._archive_status = status
+        self._archive_metadata_model = []
+        self._archive_file_model = []
+        self._archive_report_text = ""
+        self.archiveChanged.emit()
+
+    @staticmethod
+    def _archive_rows(archive: CompanionArchive) -> list[dict[str, object]]:
+        summary = archive.summary
+        duration = 0.0
+        if len(archive.optical_timestamps) > 1:
+            duration = float(archive.optical_timestamps[-1] - archive.optical_timestamps[0])
+        rows = [
+            ("Subject", summary.get("subject_id") or "unknown"),
+            ("Operator", summary.get("operator_name") or "not recorded"),
+            ("Session label", summary.get("session_label") or "not recorded"),
+            ("Original source", summary.get("source") or "unknown"),
+            ("Optical samples", len(archive.optical_timestamps)),
+            ("EEG samples", len(archive.eeg_timestamps)),
+            ("Optical channels", len(archive.channels)),
+            ("Events", len(archive.events)),
+            ("Approximate duration", f"{duration:.1f} s"),
+            (
+                "Optical data availability",
+                f"{float(summary.get('optical_data_availability_percent', 0.0)):.1f}%",
+            ),
+            (
+                "SNIRF sidecar",
+                "present" if "session.snirf" in archive.files else "not present",
+            ),
+        ]
+        return [{"label": label, "value": str(value)} for label, value in rows]
+
+    def _populate_archive_trends(self, archive: CompanionArchive) -> None:
+        """Reconstruct static archive trends instead of showing a one-point live trace."""
+        samples = len(archive.optical_timestamps)
+        if samples < 2:
+            return
+        window = min(48, samples)
+        step = max(1, samples // 40)
+        ends = list(range(window, samples + 1, step))
+        if not ends or ends[-1] != samples:
+            ends.append(samples)
+        origin = float(archive.optical_timestamps[0])
+        for end in ends:
+            optical = archive.moments[end - window : end]
+            summary = summarize_optics(optical, archive.channels, None)
+            self._response_trend.append(summary.long_response)
+            self._response_times.append(float(archive.optical_timestamps[end - 1]) - origin)
+            _series, optical_intensity, _burden = optical_motion_metrics(optical)
+            self._artifact_trend.append(float(optical_intensity))
+        self._response_trend = self._response_trend[-240:]
+        self._response_times = self._response_times[-240:]
+        self._artifact_trend = self._artifact_trend[-240:]
+        self._trend_markers = self._markers_for_trend()
+
+    def _adopt_archive(self, archive: CompanionArchive) -> None:
+        old_stream = self.stream
+        self.pause()
+        self.stream = ArchiveReplayStream(archive)
+        self.buffer = TelemetryBuffer(
+            len(archive.channels),
+            optical_capacity=max(720, len(archive.optical_timestamps)),
+            eeg_capacity=max(8192, len(archive.eeg_timestamps)),
+            retained_capacity=max(720, len(archive.retained_timestamps)),
+        )
+        self.buffer.append(archive.as_chunk())
+        self._source_kind = "archive"
+        self._running = False
+        duration = 0.0
+        if len(archive.optical_timestamps) > 1:
+            duration = float(archive.optical_timestamps[-1] - archive.optical_timestamps[0])
+        self._elapsed = max(duration, float(archive.summary.get("elapsed_seconds", 0.0) or 0.0))
+        self._started_wallclock = None
+        self._response_trend = []
+        self._response_times = []
+        self._trend_markers = []
+        self._artifact_trend = []
+        self._selected_channel_index = -1
+        self._quality_alert_active = False
+        self._archive_path = str(archive.path)
+        self._archive_status = "Archive loaded — static review"
+        self._archive_metadata_model = self._archive_rows(archive)
+        self._archive_file_model = [{"name": name, "present": True} for name in archive.files]
+        self._archive_report_text = archive.report_text
+        self._hardware_status = "archive review"
+        self._hardware_detail = str(archive.path)
+        self._status = "Archive review — static inspection, no live playback"
+        self._refresh_events()
+        self._populate_archive_trends(archive)
+        self._update_metrics()
+        with suppress(Exception):
+            old_stream.close()
+        self.archiveChanged.emit()
+        self.hardwareChanged.emit()
+        self.stateChanged.emit()
+
     # ----- worker management --------------------------------------------------
     def _start_job(self, label: str, operation) -> bool:
         if self._job_active:
@@ -558,8 +855,13 @@ class SessionController(QObject):
         if error is not None:
             self._hardware_status = f"{label} failed"
             self._hardware_detail = str(error)
-            if label == "connect Kernel hardware":
+            if label == "connect Kernel hardware" and not isinstance(
+                self.stream, ArchiveReplayStream
+            ):
                 self._source_kind = "synthetic"
+            if label == "load archive":
+                self._archive_status = f"Could not load archive: {error}"
+                self.archiveChanged.emit()
             self.hardwareChanged.emit()
             self.stateChanged.emit()
             return
@@ -570,10 +872,12 @@ class SessionController(QObject):
             self._source_kind = "kernel"
             self.buffer = TelemetryBuffer(len(self.stream.channels))
             self._elapsed = 0.0
+            self._started_wallclock = None
             self._response_trend = []
             self._response_times = []
             self._trend_markers = []
             self._artifact_trend = []
+            self._selected_channel_index = -1
             self._quality_alert_active = False
             self._refresh_events()
             self._hardware_status = "connected"
@@ -584,6 +888,9 @@ class SessionController(QObject):
             self._status = "Live Kernel Flow telemetry"
             with suppress(Exception):
                 old_stream.close()
+            self._clear_archive_state("No archive loaded — live hardware connected")
+        elif label == "load archive":
+            self._adopt_archive(result)
         elif label == "initialize offline":
             self._hardware_status = "initialized offline"
             self._hardware_detail = "Flow initialized with CommandTarget.LocalOffline"
@@ -636,7 +943,15 @@ class SessionController(QObject):
     def start(self) -> None:
         if self._running:
             return
+        if self._source_kind == "archive":
+            self._status = (
+                "Archive review is static — return to synthetic or hardware for live streaming"
+            )
+            self.stateChanged.emit()
+            return
         self._started_at = time.monotonic() - self._elapsed
+        if self._elapsed <= 0.0:
+            self._started_wallclock = time.time()
         self._running = True
         self._status = (
             "Streaming live Kernel telemetry"
@@ -661,13 +976,18 @@ class SessionController(QObject):
 
     @Slot()
     def reset(self) -> None:
+        if self._source_kind == "archive" and self._archive_path:
+            self.loadArchive(self._archive_path)
+            return
         self.pause()
         self.buffer.reset()
         self._elapsed = 0.0
+        self._started_wallclock = None
         self._response_trend = []
         self._response_times = []
         self._trend_markers = []
         self._artifact_trend = []
+        self._selected_channel_index = -1
         self._quality_alert_active = False
         self._status = "Reset — ready"
         self._refresh_events()
@@ -684,16 +1004,19 @@ class SessionController(QObject):
         self.stream = SyntheticKernelStream(realtime=True)
         self.buffer = TelemetryBuffer(len(self.stream.channels))
         self._elapsed = 0.0
+        self._started_wallclock = None
         self._response_trend = []
         self._response_times = []
         self._trend_markers = []
         self._artifact_trend = []
+        self._selected_channel_index = -1
         self._quality_alert_active = False
         self._refresh_events()
         self._source_kind = "synthetic"
         self._hardware_status = "synthetic"
         self._hardware_detail = "Deterministic Kernel-shaped telemetry; no hardware connected"
         self._status = "Synthetic Kernel telemetry"
+        self._clear_archive_state("No archive loaded — synthetic live telemetry")
         self.hardwareChanged.emit()
         self.stateChanged.emit()
         self._update_metrics()
@@ -734,7 +1057,7 @@ class SessionController(QObject):
     @Slot(str)
     def startRecording(self, subject_id: str) -> None:
         stream = self._kernel_stream()
-        subject = subject_id.strip() or "P01"
+        subject = subject_id.strip() or self._subject_id or "P01"
         if stream:
             self._start_job("start recording", lambda: stream.start_offline_recording(subject))
 
@@ -743,6 +1066,46 @@ class SessionController(QObject):
         stream = self._kernel_stream()
         if stream:
             self._start_job("stop recording", stream.stop_offline_recording)
+
+    @Slot(str, int, str, str)
+    def setChannelFilter(self, query: str, module: int, separation_class: str, state: str) -> None:
+        self._channel_query = query.strip()[:80]
+        self._channel_module = int(module)
+        self._channel_separation_class = separation_class if separation_class else "all"
+        self._channel_state = state if state else "all"
+        self._apply_channel_filter()
+
+    @Slot(int)
+    def selectChannel(self, index: int) -> None:
+        valid_indices = {int(row["index"]) for row in self._channel_inventory}
+        if int(index) not in valid_indices:
+            return
+        self._selected_channel_index = int(index)
+        optical_ts, optical = self.buffer.optical_window(180)
+        del optical_ts
+        self._selected_channel_detail = channel_detail(
+            optical, self.stream.channels, self._selected_channel_index
+        )
+        self.channelsChanged.emit()
+
+    @Slot(str)
+    def loadArchive(self, path: str) -> None:
+        clean = path.strip().strip('"')
+        if not clean:
+            self._archive_status = "Enter a companion export directory path"
+            self.archiveChanged.emit()
+            return
+        self._archive_status = "Loading archive…"
+        self.archiveChanged.emit()
+        if not self._start_job("load archive", lambda: load_archive(clean)):
+            self._archive_status = (
+                "Archive loading is busy; wait for the current operation to finish"
+            )
+            self.archiveChanged.emit()
+
+    @Slot()
+    def returnToSyntheticLive(self) -> None:
+        self.useSynthetic()
 
     @Slot(int)
     def selectModule(self, module: int) -> None:
@@ -778,6 +1141,16 @@ class SessionController(QObject):
         root = Path.home() / "Documents" / "kernel-companion" / "exports"
         metadata = {
             "source": self._source_kind,
+            "subject_id": self._subject_id,
+            "operator_name": self._operator_name,
+            "session_label": self._session_label,
+            "session_notes": self._session_notes,
+            "wavelengths_nm": list(self._wavelengths_nm),
+            "wavelength_note": (
+                "Nominal Kernel Flow2 wavelengths; edit in Settings when exporting "
+                "data from another hardware revision"
+            ),
+            "started_unix": self._started_wallclock or time.time(),
             "created_by": "Kernel Companion 0.1.0",
             "elapsed_seconds": self._elapsed,
             "event_count": len(self.buffer.events_snapshot()),

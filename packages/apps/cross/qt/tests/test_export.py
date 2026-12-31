@@ -26,10 +26,14 @@ def test_export_session_writes_telemetry_and_metadata(tmp_path):
     )
     out = export_session(tmp_path, buffer, stream.channels, {"source": "test"})
     assert (out / "telemetry.npz").exists()
+    assert (out / "session.snirf").exists()
+    assert (out / "report.md").exists()
     assert (out / "channels.tsv").read_text().count("\n") == len(stream.channels) + 1
     summary = json.loads((out / "summary.json").read_text())
     assert summary["source"] == "test"
     assert summary["events"] == 1
+    assert summary["snirf"]["path"] == "session.snirf"
+    assert summary["snirf"]["error"] is None
     events = json.loads((out / "events.json").read_text())
     assert events[0]["session_seconds"] == 12.5
     assert events[0]["source"] == "manual"

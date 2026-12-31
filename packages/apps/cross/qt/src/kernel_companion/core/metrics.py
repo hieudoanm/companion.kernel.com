@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -37,8 +38,10 @@ def _baseline(values: np.ndarray, samples: int = 24) -> np.ndarray:
     first = min(samples, max(1, values.shape[0] // 4))
     base = values[:first].copy()
     base[~valid[:first]] = np.nan
-    with np.errstate(invalid="ignore"):
-        return np.nanmean(base, axis=0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=RuntimeWarning)
+        with np.errstate(invalid="ignore"):
+            return np.nanmean(base, axis=0)
 
 
 def delta_optical_density(window: np.ndarray) -> np.ndarray:

@@ -20,28 +20,40 @@ from kernel_companion.app import build_engine
 CAPTURES = [
     (0, "dark", "live-dark.png"),
     (1, "dark", "analysis-dark.png"),
-    (2, "dark", "geometry-dark.png"),
-    (3, "dark", "quality-dark.png"),
-    (4, "dark", "settings-dark.png"),
+    (2, "dark", "channels-dark.png"),
+    (3, "dark", "geometry-dark.png"),
+    (4, "dark", "quality-dark.png"),
+    (5, "dark", "archive-dark.png"),
+    (6, "dark", "settings-dark.png"),
     (0, "light", "live-light.png"),
     (1, "light", "analysis-light.png"),
-    (2, "light", "geometry-light.png"),
-    (3, "light", "quality-light.png"),
-    (4, "light", "settings-light.png"),
+    (2, "light", "channels-light.png"),
+    (3, "light", "geometry-light.png"),
+    (4, "light", "quality-light.png"),
+    (5, "light", "archive-light.png"),
+    (6, "light", "settings-light.png"),
 ]
 
 COMPACT_CAPTURES = [
     (0, "dark", "live-compact-dark.png"),
+    (0, "light", "live-compact-light.png"),
+    (1, "dark", "analysis-compact-dark.png"),
     (1, "light", "analysis-compact-light.png"),
-    (2, "dark", "geometry-compact-dark.png"),
-    (2, "light", "geometry-compact-light.png"),
-    (3, "dark", "quality-compact-dark.png"),
-    (3, "light", "quality-compact-light.png"),
+    (2, "dark", "channels-compact-dark.png"),
+    (2, "light", "channels-compact-light.png"),
+    (3, "dark", "geometry-compact-dark.png"),
+    (3, "light", "geometry-compact-light.png"),
+    (4, "dark", "quality-compact-dark.png"),
+    (4, "light", "quality-compact-light.png"),
+    (5, "dark", "archive-compact-dark.png"),
+    (5, "light", "archive-compact-light.png"),
+    (6, "dark", "settings-compact-dark.png"),
+    (6, "light", "settings-compact-light.png"),
 ]
 
 QUALITY_CAPTURES = [
-    (3, "dark", "quality-artifact-dark.png"),
-    (3, "light", "quality-artifact-light.png"),
+    (4, "dark", "quality-artifact-dark.png"),
+    (4, "light", "quality-artifact-light.png"),
 ]
 
 EVENT_CAPTURES = [
@@ -49,6 +61,13 @@ EVENT_CAPTURES = [
     (1, "dark", "analysis-events-dark.png"),
     (0, "light", "live-events-light.png"),
     (1, "light", "analysis-events-light.png"),
+]
+
+ARCHIVE_REVIEW_CAPTURES = [
+    (5, "dark", "archive-review-dark.png"),
+    (5, "light", "archive-review-light.png"),
+    (1, "dark", "analysis-archive-dark.png"),
+    (3, "dark", "geometry-archive-dark.png"),
 ]
 
 
@@ -70,6 +89,16 @@ def image_has_content(image: QImage) -> bool:
             color = image.pixelColor(x, y)
             luminance.append(0.2126 * color.red() + 0.7152 * color.green() + 0.0722 * color.blue())
     return statistics.pstdev(luminance) > 2.0
+
+
+def wait_until(app: QGuiApplication, predicate, timeout: float = 8.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        app.processEvents()
+        if predicate():
+            return True
+        time.sleep(0.03)
+    return False
 
 
 def capture(root: object, output: Path) -> None:
@@ -103,6 +132,13 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
         session = controllers["session"]
         output_dir.mkdir(parents=True, exist_ok=True)
 
+        session.setSessionMetadata(
+            "P01",
+            "Kernel Demo",
+            "Resting-state demo",
+            "Synthetic telemetry gallery capture with deterministic artifact episodes",
+            "690 905",
+        )
         session.start()
         pump(app, 1100)
         session.addMarker("rest baseline")
@@ -149,6 +185,25 @@ def capture_screenshots(output_dir: Path) -> list[Path]:
             output = output_dir / filename
             capture(root, output)
             written.append(output)
+
+        # Exercise the complete local round trip: live/synthetic acquisition →
+        # export → static archive review. This makes the archive screenshots a
+        # real product workflow rather than a hand-populated mock state.
+        session.exportSession()
+        if wait_until(app, lambda: bool(session.lastExportPath), timeout=12.0):
+            archive_path = session.lastExportPath
+            session.loadArchive(archive_path)
+            if wait_until(app, lambda: session.sourceKind == "archive", timeout=8.0):
+                pump(app, 500)
+                for page, mode, filename in ARCHIVE_REVIEW_CAPTURES:
+                    root.setProperty("currentPage", page)
+                    theme.setMode(mode)
+                    pump(app, 420)
+                    output = output_dir / filename
+                    capture(root, output)
+                    written.append(output)
+            session.returnToSyntheticLive()
+            pump(app, 350)
     finally:
         if session is not None:
             session.shutdown()

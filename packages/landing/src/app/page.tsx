@@ -31,9 +31,19 @@ const features = [
     body: 'Optical motion transients, temporal dropouts, intermittent channels, synchronized EEG bursts, flat/noisy/low-contact channels, and edge-triggered quality events stay visible during acquisition.',
   },
   {
-    code: 'NPZ',
+    code: 'SNIRF',
     title: 'Portable local exports',
-    body: 'Compressed telemetry, channel metadata, active-session event timelines, and human-readable session summaries remain local and analysis-ready.',
+    body: 'Compressed telemetry, channel metadata, SNIRF 1.1 TD-moment files, active-session events, and human-readable reports remain local and analysis-ready.',
+  },
+  {
+    code: 'CH',
+    title: 'Channel-level inspection',
+    body: 'Searchable source-detector inventory, availability states, geometry labels, red/infrared ΔOD inspection traces, and moment summaries expose individual optical measurements.',
+  },
+  {
+    code: 'ARC',
+    title: 'Static archive review',
+    body: 'Previously exported companion archives reload locally for metadata, report, event, geometry, quality, and trend inspection without hardware or cloud services.',
   },
   {
     code: 'KCA',
@@ -45,8 +55,8 @@ const features = [
 const workflow = [
   ['Connect', 'Attach to the local kortex acquisition driver through the official Kernel SDK.'],
   ['Initialize', 'Prepare offline recording, tune detectors, and control lasers through non-blocking hardware operations.'],
-  ['Monitor', 'Inspect optical coupling, moment-response quality, artifact alerts, EEG contact quality, events, and trends while recording.'],
-  ['Export', 'Write compressed local session archives without a cloud account or proprietary data silo.'],
+  ['Monitor', 'Inspect coupling, moment-response quality, artifact alerts, EEG contact, channel-level detail, events, geometry, and trends while recording.'],
+  ['Export', 'Write companion archives with SNIRF sidecars and human-readable reports, then reload them for static local review.'],
 ] as const;
 
 const guardrails = [
@@ -60,7 +70,7 @@ const roadmap = [
   {
     phase: 'Now',
     title: 'Desktop foundation',
-    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality/artifact diagnostics, session event review, sensor-space geometry diagnostics, tests, and local exports.',
+    body: 'PySide6/QtQuick interface, synthetic Kernel-shaped telemetry, SDK acquisition boundary, quality/artifact diagnostics, channel inspection, archive review, session metadata, SNIRF/report exports, tests, and screenshot validation.',
   },
   {
     phase: 'Next',

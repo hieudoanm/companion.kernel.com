@@ -131,3 +131,131 @@ def test_controller_quality_alert_event_edges_and_rearms(qapp):
     finally:
         controller.shutdown()
         controller.deleteLater()
+
+
+def test_controller_session_metadata_persists_and_reaches_export(qapp, tmp_path, monkeypatch):
+    import kernel_companion.controllers.session as session_module
+
+    controller = SessionController()
+    try:
+        controller._metadata_path = tmp_path / "metadata.json"
+        controller.setSessionMetadata(
+            "P42", "Test Operator", "Oddball pilot", "artifact note", "690 850"
+        )
+        assert controller.subjectId == "P42"
+        assert controller.operatorName == "Test Operator"
+        assert controller.sessionLabel == "Oddball pilot"
+        assert controller.sessionNotes == "artifact note"
+        assert controller.wavelengthsText == "690, 850"
+        assert controller._metadata_path.exists()
+
+        captured = {}
+
+        def fake_export(root, buffer, channels, metadata):
+            captured.update(metadata)
+            return tmp_path / "export"
+
+        monkeypatch.setattr(session_module, "export_session", fake_export)
+        controller.exportSession()
+        assert wait_for(lambda: bool(captured))
+        assert captured["subject_id"] == "P42"
+        assert captured["operator_name"] == "Test Operator"
+        assert captured["session_label"] == "Oddball pilot"
+        assert captured["session_notes"] == "artifact note"
+        assert captured["wavelengths_nm"] == [690.0, 850.0]
+        assert "started_unix" in captured
+    finally:
+        controller.shutdown()
+        controller.deleteLater()
+
+
+def test_controller_loads_archive_for_static_review_and_returns_to_synthetic(qapp, tmp_path):
+    from kernel_companion.core.buffer import TelemetryBuffer
+    from kernel_companion.core.export import export_session
+    from kernel_companion.core.model import TelemetryEvent
+    from kernel_companion.core.stream import SyntheticKernelStream
+
+    stream = SyntheticKernelStream(modules=2, realtime=False, seed=10)
+    chunk = stream.read()
+    buffer = TelemetryBuffer(len(stream.channels))
+    buffer.append(chunk)
+    buffer.add_event(
+        TelemetryEvent(
+            timestamp=1700000200.0,
+            name="manual_marker",
+            value="review me",
+            source="manual",
+            session_time=2.0,
+        )
+    )
+    exported = export_session(tmp_path, buffer, stream.channels, {"source": "test"})
+
+    controller = SessionController()
+    try:
+        controller.loadArchive(str(exported))
+        assert wait_for(lambda: controller.sourceKind == "archive", timeout=4.0)
+        assert controller.archivePath == str(exported)
+        assert controller.archiveStatus == "Archive loaded — static review"
+        assert controller.sampleCount > 0
+        assert controller.channelCount == len(stream.channels)
+        assert controller.eventCount == 1
+        assert controller.eventModel[0]["label"] == "review me"
+        assert controller.archiveMetadataModel
+        assert controller.archiveFileModel
+        assert "Kernel Companion session report" in controller.archiveReportText
+        assert len(controller.responseTrend) > 1
+        assert len(controller.artifactTrend) > 1
+        archived_event_count = controller.eventCount
+        controller._update_metrics()
+        assert controller.eventCount == archived_event_count
+        assert not controller.running
+        controller.start()
+        assert not controller.running
+        controller.returnToSyntheticLive()
+        assert controller.sourceKind == "synthetic"
+        assert controller.archivePath == ""
+    finally:
+        controller.shutdown()
+        controller.deleteLater()
+
+
+def test_controller_bad_archive_path_reports_actionable_error(qapp, tmp_path):
+    controller = SessionController()
+    try:
+        controller.loadArchive(str(tmp_path / "missing"))
+        assert wait_for(lambda: "Could not load archive" in controller.archiveStatus)
+        assert "does not exist" in controller.archiveStatus
+        assert controller.sourceKind == "synthetic"
+    finally:
+        controller.shutdown()
+        controller.deleteLater()
+
+
+def test_controller_channel_inspector_filter_and_selection(qapp):
+    controller = SessionController()
+    try:
+        controller.start()
+        assert wait_for(lambda: len(controller.channelInventoryModel) > 0)
+        assert controller.channelResultCount >= len(controller.channelInventoryModel)
+        assert controller.selectedChannelIndex >= 0
+        detail = controller.selectedChannel
+        assert detail["index"] == controller.selectedChannelIndex
+        assert len(detail["redSeries"]) > 0
+        assert len(detail["infraredSeries"]) == len(detail["redSeries"])
+
+        controller.setChannelFilter("s1 long", -1, "long", "all")
+        assert controller.channelResultCount > 0
+        assert all(
+            row["source"] == 1 and row["separationClass"] == "long"
+            for row in controller.channelInventoryModel
+        )
+        selected = controller.channelInventoryModel[0]["index"]
+        controller.selectChannel(selected)
+        assert controller.selectedChannelIndex == selected
+        assert controller.selectedChannel["separationClass"] == "long"
+        controller.setChannelFilter("definitely-no-such-channel", -1, "all", "all")
+        assert controller.channelResultCount == 0
+        assert controller.channelInventoryModel == []
+    finally:
+        controller.shutdown()
+        controller.deleteLater()

@@ -3,7 +3,18 @@ import QtQuick.Layouts
 import "../components"
 
 RowLayout {
+    id: settingsRoot
     spacing: 16
+
+    function commitMetadata() {
+        session.setSessionMetadata(
+            subjectMeta.text,
+            operatorMeta.text,
+            labelMeta.text,
+            notesMeta.text,
+            wavelengthsMeta.text
+        )
+    }
 
     Panel {
         Layout.fillWidth: true
@@ -123,6 +134,70 @@ RowLayout {
                     }
                 }
 
+                Rectangle { Layout.fillWidth: true; height: 1; color: theme.line }
+
+                Column {
+                    Layout.fillWidth: true
+                    Text { text: "Session metadata"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                    Text { text: "Persisted locally and written to reports, summary metadata, and SNIRF exports"; color: theme.textMuted; font.pixelSize: 11; wrapMode: Text.WordWrap; width: parent.width }
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 8
+                    rowSpacing: 8
+
+                    MetadataInput {
+                        id: subjectMeta
+                        Layout.fillWidth: true
+                        label: "Subject ID"
+                        placeholder: "P01"
+                        text: session.subjectId
+                        onCommitted: settingsRoot.commitMetadata()
+                    }
+                    MetadataInput {
+                        id: operatorMeta
+                        Layout.fillWidth: true
+                        label: "Operator"
+                        placeholder: "Operator name or initials"
+                        text: session.operatorName
+                        onCommitted: settingsRoot.commitMetadata()
+                    }
+                    MetadataInput {
+                        id: labelMeta
+                        Layout.fillWidth: true
+                        label: "Session label"
+                        placeholder: "Resting state, task, pilot…"
+                        text: session.sessionLabel
+                        onCommitted: settingsRoot.commitMetadata()
+                    }
+                    MetadataInput {
+                        id: wavelengthsMeta
+                        Layout.fillWidth: true
+                        label: "Wavelengths (nm)"
+                        placeholder: "690, 905"
+                        text: session.wavelengthsText
+                        onCommitted: settingsRoot.commitMetadata()
+                    }
+                    MetadataInput {
+                        id: notesMeta
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
+                        label: "Session notes"
+                        placeholder: "Short operator note stored with the export"
+                        text: session.sessionNotes
+                        onCommitted: settingsRoot.commitMetadata()
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: "Nominal wavelengths default to Kernel Flow2 (690/905 nm); edit them for another hardware revision before export."
+                    color: theme.textMuted
+                    font.pixelSize: 9
+                    wrapMode: Text.WordWrap
+                }
+
                 Item { Layout.fillHeight: true }
             }
         }
@@ -196,7 +271,7 @@ RowLayout {
                 Column {
                     Layout.fillWidth: true
                     Text { text: "Local SNIRF recording"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { text: "Uses kortex's offline recording pipeline and waits for the generated SNIRF file"; color: theme.textMuted; font.pixelSize: 11; wrapMode: Text.WordWrap; width: parent.width }
+                    Text { text: "Uses kortex's offline recording pipeline and waits for the generated SNIRF file; companion export separately writes session.snirf plus report.md"; color: theme.textMuted; font.pixelSize: 11; wrapMode: Text.WordWrap; width: parent.width }
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -217,6 +292,7 @@ RowLayout {
                             color: theme.text
                             font.pixelSize: 12
                             clip: true
+                            text: session.subjectId
                             Text { anchors.verticalCenter: parent.verticalCenter; visible: !subjectInput.text; text: "Subject ID — P01"; color: theme.textMuted; font.pixelSize: 11 }
                         }
                     }

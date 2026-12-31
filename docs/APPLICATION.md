@@ -41,10 +41,13 @@ Kernel Companion does not currently claim:
 | `core/metrics.py` | Transparent optical-quality, moment-response, EEG spectral, and display-series calculations. |
 | `core/quality.py` | Artifact, dropout, flat/noisy EEG channel, contact, and alert heuristics. |
 | `core/geometry.py` | Sensor-space module layout, separation classes, and geometry models. |
-| `core/export.py` | Local compressed telemetry archives and interoperable sidecar metadata. |
+| `core/export.py` | Local compressed telemetry archives, SNIRF sidecar orchestration, interoperable metadata, and human-readable reports. |
+| `core/snirf.py` | SNIRF 1.1 HDF5 writing for TD-fNIRS moment measurements, probe geometry, stim events, and EEG auxiliary channels. |
+| `core/archive.py` | Validation and reconstruction of companion export archives for static local review. |
+| `core/channel_inspector.py` | Optical channel inventory, filtering, selection detail, availability, and dual-wavelength trace construction. |
 | `controllers/session.py` | GUI-thread state, non-blocking hardware/export worker boundary, events, review state, and QML-facing models. |
 | `controllers/theme.py` | Persistent dark/light design tokens. |
-| `qml/` | Live, Analysis, Geometry, Quality, and Settings pages plus reusable visualization components. |
+| `qml/` | Live, Analysis, Channels, Geometry, Quality, Archive, and Settings pages plus reusable visualization components. |
 
 Scientific and signal-processing logic belongs in Python core modules, not QML.
 Potentially blocking kortex operations, file export, and archive loading must
@@ -126,6 +129,43 @@ not run on the GUI thread.
 - Guardrail that alerts are review cues, not automatic rejection, correction,
   or diagnostic classification.
 
+### Channels page
+
+- Searchable and filterable optical channel inventory.
+- Deterministic bounded QML model for high-count Kernel channel sets.
+- Module/source/detector identity, separation, long/short class, geometry state,
+  temporal availability, and valid/intermittent/invalid state columns.
+- Module-number, query, separation-class, and quality-state filters.
+- Click-to-select channel detail panel.
+- Red/infrared normalized ΔOD shape traces for the selected channel.
+- Photon-count, mean-time-shift, and variance-shift summaries in native Kernel
+  moment units.
+- Explicit guardrail that channel traces are inspection views, not hemoglobin
+  conversion.
+
+### Archive page
+
+- Load a timestamped companion export directory by local path.
+- Archive validation with actionable errors for missing, malformed, or
+  inconsistent files.
+- Static review without hardware, cloud services, or sample-accurate playback
+  claims.
+- Reconstructed archive metadata, sample/channel/event inventory, file list,
+  and `report.md` preview.
+- Archive events shown in the shared event timeline.
+- Archived optical, EEG, retained-quality, geometry, quality, channel, and
+  trend state populate the Analysis, Channels, Geometry, and Quality pages.
+- Explicit return-to-synthetic-live path.
+- Archive loading through the non-blocking controller worker boundary.
+
+### Settings and session metadata
+
+- Persistent dark/light appearance.
+- Synthetic/live hardware source selection.
+- Editable subject ID, operator, session label, notes, and nominal wavelengths.
+- Metadata persisted locally and written into exports and SNIRF metadata.
+- Offline device workflow controls and kortex recording controls.
+
 ### Session timing and events
 
 - Manual markers aligned to active acquisition time.
@@ -147,7 +187,12 @@ Each export currently writes a timestamped local directory containing:
   coordinates;
 - `events.json` — portable events with all supported time conventions;
 - `summary.json` — machine-readable session metadata, acquisition inventory,
-  format documentation, geometry status, and quality state.
+  format documentation, geometry status, and quality state;
+- `session.snirf` — SNIRF 1.1 HDF5 TD-fNIRS moment export with measurement
+  lists, probe positions, stim events, and EEG auxiliary channels when generation
+  succeeds;
+- `report.md` — human-readable acquisition, event, quality, file-inventory,
+  and interpretation-boundary report.
 
 ### User experience and validation
 
@@ -156,16 +201,19 @@ Each export currently writes a timestamped local directory containing:
 - Offscreen smoke mode.
 - Reproducible offscreen screenshot capture script.
 - Qt unit tests for acquisition boundaries, metrics, geometry, quality,
-  controller behavior, export, and application shutdown behavior.
+  channel inspection, archive round trips, controller behavior, export, SNIRF
+  structure, and application shutdown behavior.
 - GitHub Actions validation for the Qt app, landing site, and data toolkit.
 
-## Current completion pass
+## Completed local workstation completion pass
 
-The following items constitute the feature-complete local workstation software
-pass. They are implementable and testable without claiming unavailable hardware
-validation or unsupported physiology.
+The following items constituted the feature-complete local workstation software
+pass. They are now implemented and testable without claiming unavailable
+hardware validation or unsupported physiology.
 
 ### 1. Standards-aware SNIRF export
+
+**Status: implemented.**
 
 **Goal:** write a SNIRF 1.1 HDF5 file beside the existing companion archive.
 
@@ -189,6 +237,8 @@ kortex recordings.
 
 ### 2. Companion archive review
 
+**Status: implemented.**
+
 **Goal:** load a previously exported companion archive for local review.
 
 Required behavior:
@@ -204,10 +254,12 @@ Required behavior:
 - perform archive I/O through the controller worker boundary;
 - handle malformed or incomplete archives with actionable errors.
 
-Planned scope limit: initial review is static archive review, not sample-accurate
+Implemented scope limit: review is static archive review, not sample-accurate
 real-time playback. It is intended for inspection and export validation.
 
 ### 3. Optical channel inspector
+
+**Status: implemented.**
 
 **Goal:** make individual optical measurement channels inspectable rather than
 only aggregate quality visible.
@@ -225,6 +277,8 @@ Required behavior:
 - tests for filtering, selection, availability, and trace construction.
 
 ### 4. Session metadata and human-readable report
+
+**Status: implemented.**
 
 **Goal:** make exports understandable to people as well as machines.
 
@@ -245,6 +299,8 @@ Required behavior:
 
 ### 5. Demo-ready documentation and screenshots
 
+**Status: implemented.**
+
 **Goal:** make the full application demonstrable from the repository.
 
 Required behavior:
@@ -263,15 +319,14 @@ Required behavior:
 | --- | --- | --- | --- |
 | G0 — foundation | Synthetic/hardware acquisition boundary, live UI, exports, tests | Complete | Automated tests and smoke mode |
 | G1 — reviewability | Events, acquisition inventory, geometry, quality alerts | Complete | Automated tests plus screenshot review |
-| G2 — interoperability | SNIRF TD-moment export and machine/human metadata | Planned for this pass | HDF5 structure tests; external reader validation when available |
-| G3 — local review | Companion archive loading and channel-level inspection | Planned for this pass | Synthetic archive round-trip tests and screenshot review |
+| G2 — interoperability | SNIRF TD-moment export and machine/human metadata | Complete | HDF5 structure tests plus automated pysnirf reference validation |
+| G3 — local review | Companion archive loading and channel-level inspection | Complete | Synthetic archive round-trip tests and screenshot review |
 | G4 — hardware hardening | Physical Flow/kortex validation, callback latency benchmark, hardware SNIRF comparison | Requires physical hardware | Cannot be completed in this environment |
 | G5 — physiological analysis | Validated HbO/HbR conversion, artifact correction, optical tomography/source localization | Out of scope for current claims | Requires methods validation and external data |
 
-G0 and G1 are already implemented. The current pass completes G2 and G3 as
-local software features. G4 and G5 are explicit validation/research gates and
-must not be described as complete merely because the UI or export scaffolding
-exists.
+G0, G1, G2, and G3 are implemented as local software features. G4 and G5 are
+explicit validation/research gates and must not be described as complete merely
+because the UI or export scaffolding exists.
 
 ## Remaining hardware-validation checklist
 

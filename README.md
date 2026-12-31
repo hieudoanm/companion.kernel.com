@@ -27,7 +27,9 @@ hardware uses the official Kernel SDK and requires the local `kortex`
 acquisition driver. Session review includes quick manual markers, Kernel task
 event alignment, trend overlays, estimated sampling rates, long/short
 optical-channel inventory, sensor-space module geometry, and separation-class
-diagnostics, plus real-time optical/EEG artifact and signal-integrity alerts.
+diagnostics, real-time optical/EEG artifact and signal-integrity alerts,
+per-channel optical inspection, editable session metadata, SNIRF/report export,
+and static companion-archive review.
 
 
 ## Application specification
@@ -36,41 +38,43 @@ The detailed product-level feature inventory, completion roadmap, scientific
 boundaries, and hardware-validation gates are documented in
 [docs/APPLICATION.md](docs/APPLICATION.md).
 
-## Desktop screenshots
+## Desktop screenshot gallery
 
-Synthetic-telemetry captures of the PySide6/QtQuick workstation:
+Synthetic-telemetry captures of the complete PySide6/QtQuick workstation. The gallery includes every page in dark/light themes, every compact minimum-size page layout, event and artifact states, and a real synthetic acquisition → export → archive-review round trip.
+
+### Full-size application pages
 
 | Dark theme | Light theme |
 | --- | --- |
 | [![Live session in dark theme](packages/apps/cross/qt/screenshots/live-dark.png)](packages/apps/cross/qt/screenshots/live-dark.png) | [![Live session in light theme](packages/apps/cross/qt/screenshots/live-light.png)](packages/apps/cross/qt/screenshots/live-light.png) |
 | [![Analysis in dark theme](packages/apps/cross/qt/screenshots/analysis-dark.png)](packages/apps/cross/qt/screenshots/analysis-dark.png) | [![Analysis in light theme](packages/apps/cross/qt/screenshots/analysis-light.png)](packages/apps/cross/qt/screenshots/analysis-light.png) |
+| [![Optical channel inspector in dark theme](packages/apps/cross/qt/screenshots/channels-dark.png)](packages/apps/cross/qt/screenshots/channels-dark.png) | [![Optical channel inspector in light theme](packages/apps/cross/qt/screenshots/channels-light.png)](packages/apps/cross/qt/screenshots/channels-light.png) |
 | [![Sensor-space geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-dark.png)](packages/apps/cross/qt/screenshots/geometry-dark.png) | [![Sensor-space geometry in light theme](packages/apps/cross/qt/screenshots/geometry-light.png)](packages/apps/cross/qt/screenshots/geometry-light.png) |
 | [![Quality diagnostics in dark theme](packages/apps/cross/qt/screenshots/quality-dark.png)](packages/apps/cross/qt/screenshots/quality-dark.png) | [![Quality diagnostics in light theme](packages/apps/cross/qt/screenshots/quality-light.png)](packages/apps/cross/qt/screenshots/quality-light.png) |
-| [![Settings in dark theme](packages/apps/cross/qt/screenshots/settings-dark.png)](packages/apps/cross/qt/screenshots/settings-dark.png) | [![Settings in light theme](packages/apps/cross/qt/screenshots/settings-light.png)](packages/apps/cross/qt/screenshots/settings-light.png) |
+| [![Archive review in dark theme](packages/apps/cross/qt/screenshots/archive-dark.png)](packages/apps/cross/qt/screenshots/archive-dark.png) | [![Archive review in light theme](packages/apps/cross/qt/screenshots/archive-light.png)](packages/apps/cross/qt/screenshots/archive-light.png) |
+| [![Settings and metadata in dark theme](packages/apps/cross/qt/screenshots/settings-dark.png)](packages/apps/cross/qt/screenshots/settings-dark.png) | [![Settings and metadata in light theme](packages/apps/cross/qt/screenshots/settings-light.png)](packages/apps/cross/qt/screenshots/settings-light.png) |
 
-Artifact-alert and quality-trend captures:
+### Workflow-state captures
 
 | Dark theme | Light theme |
 | --- | --- |
 | [![Artifact quality review in dark theme](packages/apps/cross/qt/screenshots/quality-artifact-dark.png)](packages/apps/cross/qt/screenshots/quality-artifact-dark.png) | [![Artifact quality review in light theme](packages/apps/cross/qt/screenshots/quality-artifact-light.png)](packages/apps/cross/qt/screenshots/quality-artifact-light.png) |
+| [![Live event controls in dark theme](packages/apps/cross/qt/screenshots/live-events-dark.png)](packages/apps/cross/qt/screenshots/live-events-dark.png) | [![Live event controls in light theme](packages/apps/cross/qt/screenshots/live-events-light.png)](packages/apps/cross/qt/screenshots/live-events-light.png) |
+| [![Analysis event timeline in dark theme](packages/apps/cross/qt/screenshots/analysis-events-dark.png)](packages/apps/cross/qt/screenshots/analysis-events-dark.png) | [![Analysis event timeline in light theme](packages/apps/cross/qt/screenshots/analysis-events-light.png)](packages/apps/cross/qt/screenshots/analysis-events-light.png) |
+| [![Loaded archive review in dark theme](packages/apps/cross/qt/screenshots/archive-review-dark.png)](packages/apps/cross/qt/screenshots/archive-review-dark.png) | [![Loaded archive review in light theme](packages/apps/cross/qt/screenshots/archive-review-light.png)](packages/apps/cross/qt/screenshots/archive-review-light.png) |
+| [![Archived analysis trend and event review](packages/apps/cross/qt/screenshots/analysis-archive-dark.png)](packages/apps/cross/qt/screenshots/analysis-archive-dark.png) | [![Archived sensor-space geometry review](packages/apps/cross/qt/screenshots/geometry-archive-dark.png)](packages/apps/cross/qt/screenshots/geometry-archive-dark.png) |
 
-Event timeline, quick-marker, and trend-overlay captures:
+### Compact minimum-size layouts
 
 | Dark theme | Light theme |
 | --- | --- |
-| [![Live event controls in dark theme](packages/apps/cross/qt/screenshots/live-events-dark.png)](packages/apps/cross/qt/screenshots/live-events-dark.png) | [![Live event controls in light theme](packages/apps/cross/qt/screenshots/live-events-light.png)](packages/apps/cross/qt/screenshots/live-events-light.png) |
-| [![Analysis event timeline in dark theme](packages/apps/cross/qt/screenshots/analysis-events-dark.png)](packages/apps/cross/qt/screenshots/analysis-events-dark.png) | [![Analysis event timeline in light theme](packages/apps/cross/qt/screenshots/analysis-events-light.png)](packages/apps/cross/qt/screenshots/analysis-events-light.png) |
-
-Minimum-size layout checks:
-
-| Compact live session | Compact analysis |
-| --- | --- |
-| [![Compact live session in dark theme](packages/apps/cross/qt/screenshots/live-compact-dark.png)](packages/apps/cross/qt/screenshots/live-compact-dark.png) | [![Compact analysis in light theme](packages/apps/cross/qt/screenshots/analysis-compact-light.png)](packages/apps/cross/qt/screenshots/analysis-compact-light.png) |
-
-| Compact geometry, dark | Compact geometry, light |
-| --- | --- |
-| [![Compact geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-compact-dark.png)](packages/apps/cross/qt/screenshots/geometry-compact-dark.png) | [![Compact geometry in light theme](packages/apps/cross/qt/screenshots/geometry-compact-light.png)](packages/apps/cross/qt/screenshots/geometry-compact-light.png) |
+| [![Compact live session in dark theme](packages/apps/cross/qt/screenshots/live-compact-dark.png)](packages/apps/cross/qt/screenshots/live-compact-dark.png) | [![Compact live session in light theme](packages/apps/cross/qt/screenshots/live-compact-light.png)](packages/apps/cross/qt/screenshots/live-compact-light.png) |
+| [![Compact analysis in dark theme](packages/apps/cross/qt/screenshots/analysis-compact-dark.png)](packages/apps/cross/qt/screenshots/analysis-compact-dark.png) | [![Compact analysis in light theme](packages/apps/cross/qt/screenshots/analysis-compact-light.png)](packages/apps/cross/qt/screenshots/analysis-compact-light.png) |
+| [![Compact optical channel inspector in dark theme](packages/apps/cross/qt/screenshots/channels-compact-dark.png)](packages/apps/cross/qt/screenshots/channels-compact-dark.png) | [![Compact optical channel inspector in light theme](packages/apps/cross/qt/screenshots/channels-compact-light.png)](packages/apps/cross/qt/screenshots/channels-compact-light.png) |
+| [![Compact sensor-space geometry in dark theme](packages/apps/cross/qt/screenshots/geometry-compact-dark.png)](packages/apps/cross/qt/screenshots/geometry-compact-dark.png) | [![Compact sensor-space geometry in light theme](packages/apps/cross/qt/screenshots/geometry-compact-light.png)](packages/apps/cross/qt/screenshots/geometry-compact-light.png) |
 | [![Compact quality diagnostics in dark theme](packages/apps/cross/qt/screenshots/quality-compact-dark.png)](packages/apps/cross/qt/screenshots/quality-compact-dark.png) | [![Compact quality diagnostics in light theme](packages/apps/cross/qt/screenshots/quality-compact-light.png)](packages/apps/cross/qt/screenshots/quality-compact-light.png) |
+| [![Compact archive review in dark theme](packages/apps/cross/qt/screenshots/archive-compact-dark.png)](packages/apps/cross/qt/screenshots/archive-compact-dark.png) | [![Compact archive review in light theme](packages/apps/cross/qt/screenshots/archive-compact-light.png)](packages/apps/cross/qt/screenshots/archive-compact-light.png) |
+| [![Compact settings and metadata in dark theme](packages/apps/cross/qt/screenshots/settings-compact-dark.png)](packages/apps/cross/qt/screenshots/settings-compact-dark.png) | [![Compact settings and metadata in light theme](packages/apps/cross/qt/screenshots/settings-compact-light.png)](packages/apps/cross/qt/screenshots/settings-compact-light.png) |
 
 ## Landing site
 

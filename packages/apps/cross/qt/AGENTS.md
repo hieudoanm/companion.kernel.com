@@ -26,11 +26,14 @@ uv run python scripts/capture_screenshots.py
 - `core/buffer.py` — bounded circular telemetry storage.
 - `core/metrics.py` — transparent optical quality/moment and EEG spectral
   summaries; no scientific logic in QML.
-- `core/export.py` — local compressed telemetry and metadata export.
+- `core/export.py` — local compressed telemetry, metadata, SNIRF/report export.
+- `core/snirf.py` — SNIRF 1.1 TD-fNIRS moment HDF5 writer.
+- `core/archive.py` — companion archive validation/loading for static review.
+- `core/channel_inspector.py` — optical channel inventory/filter/detail logic.
 - `controllers/session.py` — GUI-thread session state and worker-boundary
   hardware/export jobs exposed to QML.
 - `controllers/theme.py` — dark/light design tokens.
-- `qml/` — Live, Analysis, Geometry, Quality, and Settings pages.
+- `qml/` — Live, Analysis, Channels, Geometry, Quality, Archive, and Settings pages.
 
 ## Conventions
 
