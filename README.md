@@ -84,11 +84,11 @@ Synthetic-telemetry captures of the complete PySide6/QtQuick workstation. Images
 
 ```bash
 pnpm install
-pnpm --filter @kernel-companion/landing dev
-pnpm --filter @kernel-companion/landing lint
-pnpm --filter @kernel-companion/landing typecheck
-pnpm --filter @kernel-companion/landing test
-pnpm --filter @kernel-companion/landing build
+pnpm --filter @companion.kernel.com/landing dev
+pnpm --filter @companion.kernel.com/landing lint
+pnpm --filter @companion.kernel.com/landing typecheck
+pnpm --filter @companion.kernel.com/landing test
+pnpm --filter @companion.kernel.com/landing build
 ```
 
 The production static export is configured for

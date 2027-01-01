@@ -45,13 +45,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: ESLint
-        run: pnpm --filter @kernel-companion/landing lint
+        run: pnpm --filter @companion.kernel.com/landing lint
 
       - name: TypeScript typecheck
-        run: pnpm --filter @kernel-companion/landing typecheck
+        run: pnpm --filter @companion.kernel.com/landing typecheck
 
       - name: Content validation
-        run: pnpm --filter @kernel-companion/landing test
+        run: pnpm --filter @companion.kernel.com/landing test
 
   build:
     name: Build static site
@@ -80,7 +80,7 @@ jobs:
         uses: actions/configure-pages@v6.0.0
 
       - name: Build static export
-        run: pnpm --filter @kernel-companion/landing build
+        run: pnpm --filter @companion.kernel.com/landing build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.1

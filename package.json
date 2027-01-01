@@ -1,5 +1,5 @@
 {
-  "name": "@kernel-companion/workspace",
+  "name": "@companion.kernel.com/workspace",
   "version": "0.1.0",
   "private": true,
   "description": "Kernel Companion — local-first TD-fNIRS and EEG workstation",

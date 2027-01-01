@@ -27,19 +27,19 @@ format-check: ## Check JavaScript, documentation, and configuration formatting
 	pnpm format:check
 
 dev-landing: ## Start the landing development server
-	pnpm --filter @kernel-companion/landing dev
+	pnpm --filter @companion.kernel.com/landing dev
 
 build-landing: ## Build the static landing site
-	pnpm --filter @kernel-companion/landing build
+	pnpm --filter @companion.kernel.com/landing build
 
 lint-landing: ## Lint the landing site
-	pnpm --filter @kernel-companion/landing lint
+	pnpm --filter @companion.kernel.com/landing lint
 
 test-landing: ## Validate landing content
-	pnpm --filter @kernel-companion/landing test
+	pnpm --filter @companion.kernel.com/landing test
 
 typecheck-landing: ## Type-check the landing site
-	pnpm --filter @kernel-companion/landing typecheck
+	pnpm --filter @companion.kernel.com/landing typecheck
 
 test-qt: ## Test the Qt desktop application
 	cd packages/apps/cross/qt && uv run pytest

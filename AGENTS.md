@@ -13,10 +13,10 @@ analysis toolkit.
 
 ```bash
 pnpm install
-pnpm --filter @kernel-companion/landing lint
-pnpm --filter @kernel-companion/landing typecheck
-pnpm --filter @kernel-companion/landing test
-pnpm --filter @kernel-companion/landing build
+pnpm --filter @companion.kernel.com/landing lint
+pnpm --filter @companion.kernel.com/landing typecheck
+pnpm --filter @companion.kernel.com/landing test
+pnpm --filter @companion.kernel.com/landing build
 
 cd packages/apps/cross/qt
 uv sync --group dev
